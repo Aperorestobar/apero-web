@@ -116,7 +116,8 @@ function doPost(e) {
     var inicio = inicioDe(fecha, hora);
     if (inicio.getTime() < Date.now() - 3600000) return json({ ok: false, error: 'fecha pasada' });
     if (leerReserva(codigo)) return json({ ok: true, duplicado: true });
-    if (estaBloqueado(fecha, hora)) return json({ ok: false, error: 'bloqueado' });
+    if (estaBloqueado(fecha, hora, area)) return json({ ok: false, error: 'bloqueado' });
+    if (!area) { var cerr = bloqueosEn(fecha, hora).map(function (b) { return b.area; }); if (cerr.indexOf('salon') >= 0) area = 'terraza'; else if (cerr.indexOf('terraza') >= 0) area = 'salon'; }
 
     var d = { code: codigo, name: nombre, phone: telefono, email: correo, date: fecha, time: hora, people: String(personas), lang: lang, area: area,
       reason: limpio(r.reason, 40), notes: limpio(r.notes, 500), estado: ESTADO_PEND, creada: new Date().toISOString() };
@@ -288,6 +289,8 @@ function enlaceCerebro() { var u = cerebro().getUrl(); Logger.log(u); return u; 
    Crea un evento en el calendario del restaurant cuyo título empiece con BLOQUEO (o CERRADO / SIN RESERVAS).
    Mientras dure ese evento, la web no ofrece horas para reservar. Evento de "todo el día" = día completo cerrado. */
 var RX_BLOQUEO = /^\s*(BLOQUEO|BLOQUEADO|CERRADO|SIN RESERVAS)/i;
+// Si el título dice BLOQUEO SALÓN (o BLOQUEO TERRAZA), solo se cierra ese lugar; el otro sigue disponible.
+function areaBloqueo(titulo) { var m = String(titulo).match(/^\s*(?:BLOQUEO|BLOQUEADO|CERRADO|SIN RESERVAS)\s*(?:[·:\-–]\s*)?(SAL[OÓ]N|INTERIOR|TERRAZA|EXTERIOR)?/i); var a = m && m[1] ? m[1].toUpperCase() : ''; return /SAL|INTERIOR/.test(a) ? 'salon' : /TERRAZA|EXTERIOR/.test(a) ? 'terraza' : ''; }
 function bloqueos() {
   var cache = CacheService.getScriptCache(), hit = cache.get('bloqueos');
   if (hit) return JSON.parse(hit);
@@ -296,6 +299,7 @@ function bloqueos() {
     var ini = new Date(Date.now() - 86400000), fin = new Date(Date.now() + 150 * 86400000);
     calendario().getEvents(ini, fin).forEach(function (ev) {
       if (!RX_BLOQUEO.test(ev.getTitle())) return;
+      var area = areaBloqueo(ev.getTitle());
       var todo = ev.isAllDayEvent(), tz = todo ? Session.getScriptTimeZone() : 'America/Santiago';
       var a = todo ? ev.getAllDayStartDate() : ev.getStartTime(), b = todo ? ev.getAllDayEndDate() : ev.getEndTime();
       var d1 = Utilities.formatDate(a, tz, 'yyyy-MM-dd'), d2 = Utilities.formatDate(new Date(b.getTime() - 60000), tz, 'yyyy-MM-dd');
@@ -304,16 +308,24 @@ function bloqueos() {
         var dia = Utilities.formatDate(x, 'UTC', 'yyyy-MM-dd');
         if (dia > d2) break;
         var hasta = dia === d2 ? h2 : '24:00';
-        out.push({ d: dia, desde: dia === d1 ? h1 : '00:00', hasta: hasta === '00:00' ? '24:00' : hasta });
+        out.push({ d: dia, desde: dia === d1 ? h1 : '00:00', hasta: hasta === '00:00' ? '24:00' : hasta, area: area });
       }
     });
   } catch (e) {}
   cache.put('bloqueos', JSON.stringify(out), 300);
   return out;
 }
-function estaBloqueado(fecha, hora) {
+function bloqueosEn(fecha, hora) {
   var m = function (x) { var p = x.split(':'); return +p[0] * 60 + +p[1]; };
-  return bloqueos().some(function (b) { return b.d === fecha && m(hora) >= m(b.desde) && m(hora) < m(b.hasta); });
+  return bloqueos().filter(function (b) { return b.d === fecha && m(hora) >= m(b.desde) && m(hora) < m(b.hasta); });
+}
+// area: 'salon' | 'terraza' | '' (sin preferencia)
+function estaBloqueado(fecha, hora, area) {
+  var bs = bloqueosEn(fecha, hora);
+  if (bs.some(function (b) { return !b.area; })) return true;               // cerrado completo
+  var cerradas = bs.map(function (b) { return b.area; });
+  if (cerradas.indexOf('salon') >= 0 && cerradas.indexOf('terraza') >= 0) return true;
+  return !!area && cerradas.indexOf(area) >= 0;
 }
 
 /* ---------- reservas guardadas (propiedades del script) ---------- */

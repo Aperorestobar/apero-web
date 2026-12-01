@@ -184,6 +184,7 @@ nav.main a.today::before{content:"";display:inline-block;width:7px;height:7px;bo
 @media (max-width:480px){.autor{grid-template-columns:1fr}}
 
 /* promos */
+.areanote{display:block;margin-top:6px;color:var(--gold-hi);font-size:.85rem}
 .hh-off{margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:4px;color:var(--muted);font-size:.95rem}
 .hh-on{margin:0 0 14px;padding:12px 16px;border:1px solid var(--gold);border-radius:4px;color:var(--gold-hi);font-weight:600}
 .rules{border:2px solid var(--red);border-radius:4px;padding:22px 24px;background:linear-gradient(135deg,rgba(179,38,43,.18),transparent 70%);display:grid;gap:10px;margin-bottom:28px}
@@ -441,7 +442,7 @@ footer{border-top:1px solid var(--line);padding-block:28px 96px;color:var(--mute
           <label><span data-i="l_date">Fecha</span><input id="r_date" type="date" required></label>
           <label><span data-i="l_time">Hora</span><select id="r_time"></select></label>
           <label class="full"><span data-i="l_reason">Motivo</span><select id="r_reason"></select></label>
-          <label class="full"><span data-i="l_area">Ubicación preferida</span><select id="r_area"></select></label>
+          <label class="full"><span data-i="l_area">Ubicación preferida</span><select id="r_area"></select><small id="r_areanote" class="areanote" hidden></small></label>
           <label class="full"><span data-i="l_notes">Comentarios (opcional)</span><textarea id="r_notes"></textarea></label>
           <p class="gnote full" data-i="r_big" style="margin:0">¿Más de 10 personas? Escríbenos por WhatsApp al +56 9 6360 7900 y armamos tu evento.</p>
           <p class="err full" id="r_err" role="alert"></p>
@@ -794,7 +795,7 @@ res_eyebrow:"Reservas",res_h:"Reserva tu mesa",res_lede:"Completa tus datos y en
 s1_b:"Elige día, hora y personas",s1_p:"Reservas para hasta 10 personas, con horarios de 12:00 a 19:00.",s2_b:"Te confirmamos",s2_p:"Revisamos disponibilidad y te confirmamos por WhatsApp y correo.",s3_b:"Recibe tu QR",s3_p:"Con la confirmación te llega tu código QR. Muéstralo al llegar y te asignamos la mesa.",
 l_name:"Nombre y apellido",l_phone:"Teléfono / WhatsApp",l_people:"Personas",l_date:"Fecha",l_time:"Hora",l_reason:"Motivo",l_notes:"Comentarios (opcional)",r_submit:"Enviar solicitud",
 reasons:["Almuerzo","Cena / picoteo","Happy hour","Karaoke","Cumpleaños","Fiesta de empresa","Otro evento"],more:"Más de 20 (evento)",
-err_name:"Escribe tu nombre.",err_phone:"Escribe un teléfono válido, con código de país.",err_date:"Elige una fecha desde hoy en adelante.",err_time:"Elige una hora disponible.",no_slots:"Sin horas disponibles (evento privado)",
+err_name:"Escribe tu nombre.",err_phone:"Escribe un teléfono válido, con código de país.",err_date:"Elige una fecha desde hoy en adelante.",err_time:"Elige una hora disponible.",no_slots:"Sin horas disponibles (evento privado)",solo_area:{terraza:"A esta hora solo hay mesas en la terraza (el salón tiene un evento privado).",salon:"A esta hora solo hay mesas en el salón interior."},
 c_eyebrow:"Solicitud recibida",c_h:"¡Recibimos tu solicitud de reserva!",c_wa:"Enviar también por WhatsApp",c_copy:"Copiar mensaje",c_copied:"Mensaje copiado",c_new:"Nueva reserva",c_note:"Si WhatsApp no se abre, copia el mensaje y envíalo al +56 9 6360 7900.",
 wa:(r)=>`Hola Apero, hice una solicitud de reserva en la web.\n\nCódigo: ${r.code}\nNombre: ${r.name}\nFecha: ${r.date}\nHora: ${r.time}\nPersonas: ${r.people}\nMotivo: ${r.reason}\nLugar: ${r.areaLabel}\nTeléfono: ${r.phone}${r.notes?`\nComentarios: ${r.notes}`:""}\n\n¿Me confirman la mesa? Gracias.`,
 rv_eyebrow:"Reseñas",rv_h:"Lo que dicen en Google",rv_t:"Reseñas de 5 estrellas de nuestros clientes",rv_p:"Lee las opiniones de quienes ya nos visitaron y, si te gustó tu experiencia, déjanos la tuya.",rv_read:"Ver reseñas en Google",rv_write:"Escribir una reseña",
@@ -829,7 +830,7 @@ res_eyebrow:"Bookings",res_h:"Book your table",res_lede:"Fill in your details an
 s1_b:"Pick day, time and party size",s1_p:"Bookings for up to 10 guests, with times from 12:00 to 7:00 pm.",s2_b:"We confirm",s2_p:"We check availability and confirm by WhatsApp and email.",s3_b:"Get your QR",s3_p:"Your QR code comes with the confirmation. Show it when you arrive and we seat you.",
 l_name:"Full name",l_phone:"Phone / WhatsApp",l_people:"Guests",l_date:"Date",l_time:"Time",l_reason:"Occasion",l_notes:"Comments (optional)",r_submit:"Send request",
 reasons:["Lunch","Dinner / sharing plates","Happy hour","Karaoke","Birthday","Company party","Other event"],more:"More than 20 (event)",
-err_name:"Enter your name.",err_phone:"Enter a valid phone number with country code.",err_date:"Choose a date from today onwards.",err_time:"Choose an available time.",no_slots:"No times available (private event)",
+err_name:"Enter your name.",err_phone:"Enter a valid phone number with country code.",err_date:"Choose a date from today onwards.",err_time:"Choose an available time.",no_slots:"No times available (private event)",solo_area:{terraza:"At this time only terrace tables are available (private event in the dining room).",salon:"At this time only indoor tables are available."},
 c_eyebrow:"Request received",c_h:"We received your booking request!",c_wa:"Also send on WhatsApp",c_copy:"Copy message",c_copied:"Message copied",c_new:"New booking",c_note:"If WhatsApp doesn't open, copy the message and send it to +56 9 6360 7900.",
 wa:(r)=>`Hi Apero, I made a booking request on the website.\n\nCode: ${r.code}\nName: ${r.name}\nDate: ${r.date}\nTime: ${r.time}\nGuests: ${r.people}\nOccasion: ${r.reason}\nArea: ${r.areaLabel}\nPhone: ${r.phone}${r.notes?`\nComments: ${r.notes}`:""}\n\nCould you confirm the table? Thanks.`,
 rv_eyebrow:"Reviews",rv_h:"What people say on Google",rv_t:"5-star reviews from our guests",rv_p:"Read what our guests say and, if you enjoyed your visit, leave us yours.",rv_read:"Read Google reviews",rv_write:"Write a review",
@@ -864,7 +865,7 @@ res_eyebrow:"Reservas",res_h:"Reserve sua mesa",res_lede:"Preencha seus dados e 
 s1_b:"Escolha dia, horário e pessoas",s1_p:"Reservas para até 10 pessoas, com horários das 12h às 19h.",s2_b:"Nós confirmamos",s2_p:"Verificamos a disponibilidade e confirmamos por WhatsApp e e-mail.",s3_b:"Receba seu QR",s3_p:"Com a confirmação chega seu QR code. Mostre ao chegar e indicamos sua mesa.",
 l_name:"Nome e sobrenome",l_phone:"Telefone / WhatsApp",l_people:"Pessoas",l_date:"Data",l_time:"Horário",l_reason:"Motivo",l_notes:"Comentários (opcional)",r_submit:"Enviar pedido",
 reasons:["Almoço","Jantar / petiscos","Happy hour","Karaokê","Aniversário","Festa de empresa","Outro evento"],more:"Mais de 20 (evento)",
-err_name:"Escreva seu nome.",err_phone:"Escreva um telefone válido, com código do país.",err_date:"Escolha uma data a partir de hoje.",err_time:"Escolha um horário disponível.",no_slots:"Sem horários disponíveis (evento privado)",
+err_name:"Escreva seu nome.",err_phone:"Escreva um telefone válido, com código do país.",err_date:"Escolha uma data a partir de hoje.",err_time:"Escolha um horário disponível.",no_slots:"Sem horários disponíveis (evento privado)",solo_area:{terraza:"Neste horário só há mesas no terraço (evento privado no salão).",salon:"Neste horário só há mesas no salão interno."},
 c_eyebrow:"Pedido recebido",c_h:"Recebemos seu pedido de reserva!",c_wa:"Enviar também pelo WhatsApp",c_copy:"Copiar mensagem",c_copied:"Mensagem copiada",c_new:"Nova reserva",c_note:"Se o WhatsApp não abrir, copie a mensagem e envie para +56 9 6360 7900.",
 wa:(r)=>`Olá Apero, fiz um pedido de reserva no site.\n\nCódigo: ${r.code}\nNome: ${r.name}\nData: ${r.date}\nHorário: ${r.time}\nPessoas: ${r.people}\nMotivo: ${r.reason}\nLocal: ${r.areaLabel}\nTelefone: ${r.phone}${r.notes?`\nComentários: ${r.notes}`:""}\n\nPodem confirmar a mesa? Obrigado.`,
 rv_eyebrow:"Avaliações",rv_h:"O que dizem no Google",rv_t:"Avaliações 5 estrelas dos nossos clientes",rv_p:"Leia a opinião de quem já nos visitou e, se gostou da experiência, deixe a sua.",rv_read:"Ver avaliações no Google",rv_write:"Escrever uma avaliação",
@@ -1111,12 +1112,22 @@ function slotsFor(dateStr){
   end = Math.min(end-60, LAST_BOOKING); // última reserva: 19:00, o 1 h antes del cierre si cierra antes
   const out=[]; for(let m=start;m<=end;m+=30){ out.push(String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0")); }
   const now=new Date(), todayStr=localDate(now);
-  const bl = BLOQUEOS.filter(b=>b.d===dateStr), libre = x => !bl.some(b=>toMin(x)>=toMin(b.desde) && toMin(x)<toMin(b.hasta));
+  const libre = x => !bloqueado(dateStr, x, ($("#r_area")||{}).value||"");
   if(dateStr===todayStr){ const nm=now.getHours()*60+now.getMinutes()+30; return out.filter(s=>toMin(s)>=nm && libre(s)); }
   return out.filter(libre);
 }
 // Horarios cerrados para reservas (eventos "BLOQUEO" en el Google Calendar del restaurant)
 let BLOQUEOS = [];
+// Lugares cerrados a esa hora ("" = todo el local). BLOQUEO SALÓN deja solo la terraza, y viceversa.
+function cerradosEn(dateStr, hora){ return BLOQUEOS.filter(b=>b.d===dateStr && toMin(hora)>=toMin(b.desde) && toMin(hora)<toMin(b.hasta)).map(b=>b.area||""); }
+function bloqueado(dateStr, hora, area){ const c=cerradosEn(dateStr,hora); if(c.includes("")) return true; if(c.includes("salon")&&c.includes("terraza")) return true; return !!area && c.includes(area); }
+function ajustarArea(){
+  const ar=$("#r_area"), d=$("#r_date").value, h=$("#r_time").value; if(!ar) return;
+  const c = h ? cerradosEn(d,h) : [];
+  [...ar.options].forEach(o=>{ o.disabled = !!o.value && c.includes(o.value); });
+  if(ar.selectedOptions[0] && ar.selectedOptions[0].disabled) ar.value="";
+  const n=$("#r_areanote"); if(n){ const solo = c.includes("salon")?"terraza":c.includes("terraza")?"salon":""; n.textContent = solo? t("solo_area")[solo] : ""; n.hidden=!solo; }
+}
 async function loadBloqueos(){
   try{ if(!SCRIPT_URL) return; const j = await fetch(SCRIPT_URL+"?a=bloqueos").then(r=>r.json()); if(j && Array.isArray(j.bloqueos)){ BLOQUEOS = j.bloqueos; fillTimes(); } }catch(e){}
 }
@@ -1137,8 +1148,11 @@ function fillTimes(){
   const cerradoDia = BLOQUEOS.some(b=>b.d===$("#r_date").value);
   sel.innerHTML = s.length? s.map(x=>`<option>${x}</option>`).join("") : `<option value="">${cerradoDia?t("no_slots"):t("closed")}</option>`;
   if(s.includes(cur)) sel.value=cur; else if(s.includes("20:00")) sel.value="20:00";
+  ajustarArea();
 }
 $("#r_date").addEventListener("change",fillTimes);
+$("#r_time").addEventListener("change",ajustarArea);
+$("#r_area").addEventListener("change",fillTimes);
 let lastRes=null;
 $("#resForm").addEventListener("submit",e=>{
   e.preventDefault();
