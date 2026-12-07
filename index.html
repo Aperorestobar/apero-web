@@ -185,6 +185,17 @@ nav.main a.today::before{content:"";display:inline-block;width:7px;height:7px;bo
 
 /* promos */
 .areanote{display:block;margin-top:6px;color:var(--gold-hi);font-size:.85rem}
+/* Modo navideño */
+.xmas header{border-bottom:0}
+.xmas header::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:8px;pointer-events:none;
+  background:radial-gradient(circle,#e63946 0 2.5px,transparent 3px) 0 0/48px 8px repeat-x,radial-gradient(circle,#2a9d5c 0 2.5px,transparent 3px) 16px 0/48px 8px repeat-x,radial-gradient(circle,#f4c95d 0 2.5px,transparent 3px) 32px 0/48px 8px repeat-x;animation:xmasblink 2.4s steps(2) infinite}
+@keyframes xmasblink{50%{filter:brightness(1.6)}}
+.xmas-bar{background:linear-gradient(90deg,#7a1520,#a61e2b 50%,#7a1520);color:#fff;text-align:center;padding:9px 16px;font-size:.92rem;line-height:1.4}
+.xmas-bar b{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.15rem;letter-spacing:.02em}
+.xmas-bar a{color:#ffe7a8;font-weight:600;text-decoration:underline;margin-left:6px;white-space:nowrap}
+.xmas-bar .xm-star{color:#f4c95d}
+@media (max-width:640px){.xmas-bar .xm-sub{display:block}}
+.xmas-snow{position:fixed;inset:0;pointer-events:none;z-index:8}
 .hh-off{margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:4px;color:var(--muted);font-size:.95rem}
 .hh-on{margin:0 0 14px;padding:12px 16px;border:1px solid var(--gold);border-radius:4px;color:var(--gold-hi);font-weight:600}
 .rules{border:2px solid var(--red);border-radius:4px;padding:22px 24px;background:linear-gradient(135deg,rgba(179,38,43,.18),transparent 70%);display:grid;gap:10px;margin-bottom:28px}
@@ -1430,9 +1441,32 @@ applyLang();
 loadLunch();
 loadBloqueos();
 // Logo navideño: se muestra hasta el 31-12-2026 (desde el 01-01-2027 vuelve solo el logo normal)
-(function(){ try{ if(santiagoNow().iso < "2027-01-01"){
+// ===== Modo navideño: activo hasta el 05-01-2027 inclusive (desde el 06-01-2027 todo vuelve a la normalidad solo) =====
+(function(){ try{
+  if(santiagoNow().iso >= "2027-01-06") return;
+  document.documentElement.classList.add("xmas");
+  // Logo con gorrito
   document.querySelectorAll('a.logo img, img.hero-logo, footer img[alt=""]').forEach(im=>{ const n=new Image(); n.onload=()=>{ im.src=n.src; }; n.src="img/logo-navidad.png"; });
-} }catch(e){} })();
+  // Cinta de saludo
+  const XM = {es:{t:"¡Felices Fiestas!",s:"Celebra tu fin de año con nosotros: cenas de empresa, amigos y familia.",b:"Reservar"},
+              en:{t:"Happy Holidays!",s:"Celebrate the end of the year with us: work parties, friends and family.",b:"Book a table"},
+              pt:{t:"Boas Festas!",s:"Comemore o fim de ano com a gente: confraternizações, amigos e família.",b:"Reservar"}};
+  const bar=document.createElement("div"); bar.className="xmas-bar"; bar.setAttribute("role","note");
+  const pinta=()=>{ const x=XM[lang]||XM.es; bar.innerHTML=`<span class="xm-star">✦</span> <b>${x.t}</b> <span class="xm-sub">${x.s}</span> <a href="#reservas">${x.b}</a> <span class="xm-star">✦</span>`; };
+  pinta(); const hdr=document.querySelector("header"); hdr.parentNode.insertBefore(bar, hdr.nextSibling);
+  document.querySelectorAll(".langs button").forEach(b=>b.addEventListener("click",()=>setTimeout(pinta,0)));
+  // Nieve suave (se desactiva si el usuario prefiere menos movimiento)
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c=document.createElement("canvas"); c.className="xmas-snow"; c.setAttribute("aria-hidden","true"); document.body.appendChild(c);
+  const g=c.getContext("2d"); let W,H,F=[];
+  const size=()=>{ W=c.width=innerWidth; H=c.height=innerHeight; const n=Math.round(Math.min(70, W/18)); F=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+0.8,v:Math.random()*0.6+0.3,d:Math.random()*Math.PI*2})); };
+  size(); addEventListener("resize",size);
+  let on=true; document.addEventListener("visibilitychange",()=>{ on=!document.hidden; if(on) requestAnimationFrame(step); });
+  function step(){ if(!on) return; g.clearRect(0,0,W,H); g.fillStyle="rgba(255,255,255,.75)";
+    for(const f of F){ f.y+=f.v; f.d+=0.01; f.x+=Math.sin(f.d)*0.4; if(f.y>H){f.y=-5; f.x=Math.random()*W;} g.beginPath(); g.arc(f.x,f.y,f.r,0,6.283); g.fill(); }
+    requestAnimationFrame(step); }
+  requestAnimationFrame(step);
+} catch(e){} })();
 // Al llegar las 7:00 aparece el menú y a las 15:30 se quita, sin recargar la página
 let _abierto = menuAbierto();
 setInterval(()=>{ const a = menuAbierto(); if(a!==_abierto){ _abierto=a; if(a) loadLunch(); else renderLunch(); } }, 30000);
