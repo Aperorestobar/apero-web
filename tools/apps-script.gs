@@ -63,7 +63,8 @@ var TXT = {
     cancAsunto: 'Reserva cancelada · Apero Restobar',
     canc: 'Tu reserva fue cancelada. Si quieres agendar otra fecha, escríbenos por WhatsApp al ' + '+56 9 6360 7900' + ' o reserva en elapero.cl. ¡Esperamos verte pronto!',
     waCanc: function (n, f, h) { return 'Hola ' + n + ', te escribimos de Apero Restobar: tu reserva del ' + f + ' a las ' + h + ' fue CANCELADA. Si quieres reagendar, responde este mensaje o reserva en https://elapero.cl. ¡Esperamos verte pronto!'; },
-    wa: function (n, f, h, p, l, pase) { return 'Hola ' + n + ', tu reserva en Apero Restobar está CONFIRMADA para el ' + f + ' a las ' + h + ' (' + p + ' personas · ' + l + '). Este es tu pase con el código QR, muéstralo al llegar: ' + pase + '\n\n¡Síguenos en Instagram para enterarte de promociones y noches de karaoke! ' + INSTAGRAM; },
+    wa: function (n, f, h, p, l, pase) { return 'Hola ' + n + ', tu reserva en Apero Restobar está CONFIRMADA para el ' + f + ' a las ' + h + ' (' + p + ' personas · ' + l + '). Este es tu pase con el código QR, muéstralo al llegar: ' + pase + '\n\n⏱ Recuerda: tenemos una tolerancia de 15 minutos de espera.\n\n¡Síguenos en Instagram para enterarte de promociones y noches de karaoke! ' + INSTAGRAM; },
+    tol: 'Recuerda: tenemos una tolerancia de 15 minutos. Pasado ese tiempo, la mesa puede liberarse.',
     loc: 'es-CL'
   },
   en: {
@@ -76,7 +77,8 @@ var TXT = {
     cancAsunto: 'Booking cancelled · Apero Restobar',
     canc: 'Your booking has been cancelled. To book another date, message us on WhatsApp at +56 9 6360 7900 or book at elapero.cl. We hope to see you soon!',
     waCanc: function (n, f, h) { return 'Hi ' + n + ', this is Apero Restobar: your booking for ' + f + ' at ' + h + ' has been CANCELLED. To rebook, reply to this message or book at https://elapero.cl. We hope to see you soon!'; },
-    wa: function (n, f, h, p, l, pase) { return 'Hi ' + n + ', your booking at Apero Restobar is CONFIRMED for ' + f + ' at ' + h + ' (' + p + ' guests · ' + l + '). Here is your pass with the QR code, show it when you arrive: ' + pase + '\n\nFollow us on Instagram for deals and karaoke nights! ' + INSTAGRAM; },
+    wa: function (n, f, h, p, l, pase) { return 'Hi ' + n + ', your booking at Apero Restobar is CONFIRMED for ' + f + ' at ' + h + ' (' + p + ' guests · ' + l + '). Here is your pass with the QR code, show it when you arrive: ' + pase + '\n\n⏱ Please note: we hold your table for 15 minutes.\n\nFollow us on Instagram for deals and karaoke nights! ' + INSTAGRAM; },
+    tol: 'Please note: we hold your table for 15 minutes. After that, it may be released.',
     loc: 'en-GB'
   },
   pt: {
@@ -89,7 +91,8 @@ var TXT = {
     cancAsunto: 'Reserva cancelada · Apero Restobar',
     canc: 'Sua reserva foi cancelada. Para agendar outra data, fale conosco pelo WhatsApp +56 9 6360 7900 ou reserve em elapero.cl. Esperamos ver você em breve!',
     waCanc: function (n, f, h) { return 'Olá ' + n + ', aqui é o Apero Restobar: sua reserva de ' + f + ' às ' + h + ' foi CANCELADA. Para reagendar, responda esta mensagem ou reserve em https://elapero.cl. Esperamos ver você em breve!'; },
-    wa: function (n, f, h, p, l, pase) { return 'Olá ' + n + ', sua reserva no Apero Restobar está CONFIRMADA para ' + f + ' às ' + h + ' (' + p + ' pessoas · ' + l + '). Este é seu passe com o QR code, mostre ao chegar: ' + pase + '\n\nSiga-nos no Instagram para promoções e noites de karaokê! ' + INSTAGRAM; },
+    wa: function (n, f, h, p, l, pase) { return 'Olá ' + n + ', sua reserva no Apero Restobar está CONFIRMADA para ' + f + ' às ' + h + ' (' + p + ' pessoas · ' + l + '). Este é seu passe com o QR code, mostre ao chegar: ' + pase + '\n\n⏱ Lembre-se: temos uma tolerância de 15 minutos de espera.\n\nSiga-nos no Instagram para promoções e noites de karaokê! ' + INSTAGRAM; },
+    tol: 'Lembre-se: temos uma tolerância de 15 minutos. Depois disso, a mesa pode ser liberada.',
     loc: 'pt-BR'
   }
 };
@@ -590,6 +593,7 @@ function correoHtml(t, d, mensaje, conQr) {
     (conQr ? '<div style="text-align:center;margin:10px 0 16px"><img src="cid:qr" width="220" height="220" alt="QR" style="background:#fff;padding:10px;border-radius:8px"></div>' : '') +
     '<table style="width:100%;border-collapse:collapse;font-size:14px">' +
     fila(t.codigo, d.code) + fila(t.fecha, fechaBonita(d.date, t.loc)) + fila(t.hora, d.time) + fila(t.personas, d.people) + fila(t.lugar, lugarTxt(d)) + '</table>' +
+    (conQr || mensaje === t.conf ? '<p style="margin:16px 0 0;padding:12px 14px;border:1px solid #c9973f;border-radius:8px;background:#221b12;color:#e6c17a;font-size:14px;line-height:1.45">⏱ ' + t.tol + '</p>' : '') +
     (conQr || mensaje === t.conf ? '<p style="text-align:center;margin:18px 0 0"><a href="' + esc(paseUrl(d)) + '" style="display:inline-block;background:#c9973f;color:#1a1206;padding:11px 22px;border-radius:999px;text-decoration:none;font-weight:bold">' + t.pase + '</a></p>' : '') +
     '<div style="margin:20px 0 0;padding:14px;border:1px solid #3a2f1f;border-radius:10px;text-align:center"><p style="margin:0 0 10px;font-size:14px;line-height:1.4">' + t.ig + '</p>' +
     '<a href="' + INSTAGRAM + '" style="display:inline-block;background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af);color:#fff;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:bold">' + t.igBtn + '</a></div>' +

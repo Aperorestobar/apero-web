@@ -21,6 +21,7 @@ main{min-height:100vh;display:grid;place-items:center;padding:calc(20px + env(sa
 #qr{background:#fff;padding:12px;border-radius:8px;width:232px;height:232px;display:grid;place-items:center}
 #qr img,#qr canvas{width:208px;height:208px;display:block}
 .code{font:500 1.6rem "Oswald","Arial Narrow",sans-serif;letter-spacing:.08em;color:var(--gold-hi)}
+.tol{margin:0;color:var(--gold-hi);font-weight:600;font-size:.9rem;text-align:center;max-width:32ch}
 .hint{margin:0;color:var(--muted);font-size:.85rem;text-align:center;max-width:30ch}
 dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0;padding:18px 22px;border-top:1px dashed var(--gold);font-variant-numeric:tabular-nums}
 dt{color:var(--muted);font-size:.85rem}
@@ -46,9 +47,9 @@ dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const L = {
-  es:{k:"Pase de reserva",hint:"Muestra este código al llegar. Lo escaneamos para encontrar tu reserva y asignarte la mesa.",name:"Nombre",date:"Fecha",time:"Hora",people:"Personas",area:"Lugar",areas:{terraza:"Terraza exterior",salon:"Salón interior","":"Sin preferencia"},ig:"Síguenos en Instagram: promociones, karaoke y novedades",igBtn:"Seguir a @apero_restobar",cal:"Agregar a Google Calendar",wa:"Escribir al restaurant",map:"Cómo llegar",empty:"No encontramos los datos de la reserva. Revisa el enlace o escríbenos por WhatsApp.",save:"Tip: guarda una captura de pantalla de este pase.",loc:"es-CL"},
-  en:{k:"Booking pass",hint:"Show this code when you arrive. We scan it to find your booking and seat you.",name:"Name",date:"Date",time:"Time",people:"Guests",area:"Seating",areas:{terraza:"Outdoor terrace",salon:"Indoor dining room","":"No preference"},ig:"Follow us on Instagram: deals, karaoke nights and news",igBtn:"Follow @apero_restobar",cal:"Add to Google Calendar",wa:"Message the restaurant",map:"Get directions",empty:"We couldn't find the booking details. Check the link or message us on WhatsApp.",save:"Tip: take a screenshot of this pass.",loc:"en-GB"},
-  pt:{k:"Passe de reserva",hint:"Mostre este código ao chegar. Escaneamos para encontrar sua reserva e indicar sua mesa.",name:"Nome",date:"Data",time:"Horário",people:"Pessoas",area:"Local",areas:{terraza:"Terraço externo",salon:"Salão interno","":"Sem preferência"},ig:"Siga-nos no Instagram: promoções, karaokê e novidades",igBtn:"Seguir @apero_restobar",cal:"Adicionar ao Google Agenda",wa:"Falar com o restaurante",map:"Como chegar",empty:"Não encontramos os dados da reserva. Verifique o link ou fale conosco pelo WhatsApp.",save:"Dica: salve uma captura de tela deste passe.",loc:"pt-BR"}
+  es:{k:"Pase de reserva",hint:"Muestra este código al llegar. Lo escaneamos para encontrar tu reserva y asignarte la mesa.",tol:"⏱ Tolerancia de 15 minutos: pasado ese tiempo, la mesa puede liberarse.",name:"Nombre",date:"Fecha",time:"Hora",people:"Personas",area:"Lugar",areas:{terraza:"Terraza exterior",salon:"Salón interior","":"Sin preferencia"},ig:"Síguenos en Instagram: promociones, karaoke y novedades",igBtn:"Seguir a @apero_restobar",cal:"Agregar a Google Calendar",wa:"Escribir al restaurant",map:"Cómo llegar",empty:"No encontramos los datos de la reserva. Revisa el enlace o escríbenos por WhatsApp.",save:"Tip: guarda una captura de pantalla de este pase.",loc:"es-CL"},
+  en:{k:"Booking pass",hint:"Show this code when you arrive. We scan it to find your booking and seat you.",tol:"⏱ We hold your table for 15 minutes; after that it may be released.",name:"Name",date:"Date",time:"Time",people:"Guests",area:"Seating",areas:{terraza:"Outdoor terrace",salon:"Indoor dining room","":"No preference"},ig:"Follow us on Instagram: deals, karaoke nights and news",igBtn:"Follow @apero_restobar",cal:"Add to Google Calendar",wa:"Message the restaurant",map:"Get directions",empty:"We couldn't find the booking details. Check the link or message us on WhatsApp.",save:"Tip: take a screenshot of this pass.",loc:"en-GB"},
+  pt:{k:"Passe de reserva",hint:"Mostre este código ao chegar. Escaneamos para encontrar sua reserva e indicar sua mesa.",tol:"⏱ Tolerância de 15 minutos: depois disso, a mesa pode ser liberada.",name:"Nome",date:"Data",time:"Horário",people:"Pessoas",area:"Local",areas:{terraza:"Terraço externo",salon:"Salão interno","":"Sem preferência"},ig:"Siga-nos no Instagram: promoções, karaokê e novidades",igBtn:"Seguir @apero_restobar",cal:"Adicionar ao Google Agenda",wa:"Falar com o restaurante",map:"Como chegar",empty:"Não encontramos os dados da reserva. Verifique o link ou fale conosco pelo WhatsApp.",save:"Dica: salve uma captura de tela deste passe.",loc:"pt-BR"}
 };
 const q = new URLSearchParams(location.search);
 const lang = L[q.get("l")] ? q.get("l") : "es", T = L[lang];
@@ -62,7 +63,7 @@ if(!/^AP-[\w-]+$/.test(c) || !/^\d{4}-\d{2}-\d{2}$/.test(d) || !/^\d{2}:\d{2}$/.
   box.appendChild(el("div","empty",T.empty));
 } else {
   const qrb=el("div","qrbox"), qr=el("div"); qr.id="qr"; qrb.appendChild(qr);
-  qrb.appendChild(el("div","code",c)); qrb.appendChild(el("p","hint",T.hint)); box.appendChild(qrb);
+  qrb.appendChild(el("div","code",c)); qrb.appendChild(el("p","hint",T.hint)); qrb.appendChild(el("p","tol",T.tol)); box.appendChild(qrb);
   const target="https://calendar.google.com/calendar/r/search?q="+encodeURIComponent(c);
   if(window.QRCode) new QRCode(qr,{text:target,width:208,height:208,colorDark:"#0d0b09",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M}); else qr.textContent=c;
   const pretty = new Date(d+"T12:00:00").toLocaleDateString(T.loc,{weekday:"long",day:"numeric",month:"long"});
