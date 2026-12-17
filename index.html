@@ -208,6 +208,7 @@ nav.main a.today::before{content:"";display:inline-block;width:7px;height:7px;bo
 .promo .day{font-family:var(--cond);color:#fff;background:var(--red);justify-self:start;padding:3px 10px;letter-spacing:.12em;font-size:.82rem;text-transform:uppercase}
 .promo .deal{font-family:var(--cond);font-size:2.3rem;line-height:1;color:var(--cream)}
 .promo p{margin:0;color:var(--muted);font-size:.9rem}
+.promo-img{width:100%;max-width:220px;height:auto;justify-self:center;margin-top:8px}
 @media (max-width:900px){.promo-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:480px){.promo-grid{grid-template-columns:1fr}}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:4px}
@@ -585,7 +586,7 @@ const MENU = {
   ],
   noalc:[
     {g:"bebidas", items:[["Jugos",3200],["Limonadas",3400],["Bebidas",2400],["Red Bull",2600],["Fentimans",2500]]},
-    {g:"mocktails", items:[["Mojitos Sin Alcohol / Sabores",5600,4700],["Moscow Mule Sin Alcohol",7100],["Piña Colada Sin Alcohol",6900]]},
+    {g:"mocktails", items:[["Mojitos Sin Alcohol / Sabores",5600,4700],["Moscow Mule Sin Alcohol",7100],["Piña Colada Sin Alcohol",6900],["Tropical Gin Sin Alcohol",9900],["Gin Tonic Sin Alcohol",6900]]},
     {g:"cervezas00", items:[["Kunstmann Sin Alcohol",3950],["Heineken Sin Alcohol",3200]]}
   ],
   beer:[
@@ -761,6 +762,8 @@ const NAMES = {
  "Bebidas":["Soft Drinks","Refrigerantes"],
  "Mojitos Sin Alcohol / Sabores":["Non-alcoholic Mojitos / flavors","Mojitos sem Álcool / sabores"],
  "Moscow Mule Sin Alcohol":["Non-alcoholic Moscow Mule","Moscow Mule sem Álcool"],
+ "Tropical Gin Sin Alcohol":["Non-alcoholic Tropical Gin","Tropical Gin sem Álcool"],
+ "Gin Tonic Sin Alcohol":["Non-alcoholic Gin & Tonic","Gin Tônica sem Álcool"],
  "Piña Colada Sin Alcohol":["Non-alcoholic Piña Colada","Piña Colada sem Álcool"],
  "Kunstmann Sin Alcohol":["Kunstmann Non-alcoholic","Kunstmann sem Álcool"],
  "Heineken Sin Alcohol":["Heineken Non-alcoholic","Heineken sem Álcool"],
@@ -1073,7 +1076,7 @@ function promos(){
   return `${hhOff?`<p class="hh-off">${t("hh_off")}</p>`:`<p class="hh-on">${t("hh_on")}</p>`}<div class="rules"><div class="big">${t("promo_big")}</div><ul>${t("promo_rules").map(r=>`<li>${r}</li>`).join("")}</ul></div>
   <div class="promo-grid">
     <div class="promo"><span class="day">${t("pr_mon")}</span><span class="deal">${t("pr_mon_d")}</span><p>${t("pr_mon_p")}</p></div>
-    <div class="promo"><span class="day">${t("pr_tue")}</span><span class="deal">${t("pr_tue_d")}</span><p>${t("pr_tue_p")}</p></div>
+    <div class="promo"><span class="day">${t("pr_tue")}</span><span class="deal">${t("pr_tue_d")}</span><p>${t("pr_tue_p")}</p><img class="promo-img" src="img/promo-redbull.webp" alt="Red Bull Sugarfree, Energy Drink y Yellow Edition" width="440" height="378" loading="lazy"></div>
     <div class="promo"><span class="day">Carpano</span><span class="deal">${fmt(5200)}</span><p><strong>${t("pr_ver")}.</strong> ${t("pr_ver_p")}</p></div>
     <div class="promo"><span class="day">${t("pr_dl")}</span><span class="deal">${fmt(3990)}</span><p>${t("pr_dl_p")}</p></div>
   </div>
