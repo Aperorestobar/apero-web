@@ -155,6 +155,16 @@ nav.main a.today::before{content:"";display:inline-block;width:7px;height:7px;bo
 .tabs button{flex:none;background:var(--panel);border:1px solid var(--line);color:var(--cream);border-radius:999px;padding:9px 16px;font:500 .88rem var(--body);cursor:pointer;white-space:nowrap}
 .tabs button[aria-selected="true"]{background:var(--gold);color:#1a1206;border-color:var(--gold);font-weight:600}
 .tabs button.promo-tab{border-color:var(--red)}
+.tabs.stick{position:sticky;top:var(--hdrH,64px);z-index:6;background:var(--ink);padding-top:10px;margin-bottom:8px;box-shadow:0 8px 12px -10px #000}
+.msec{scroll-margin-top:calc(var(--hdrH,64px) + 70px);padding-top:18px}
+.msec+.msec{margin-top:34px;border-top:1px solid var(--line);padding-top:30px}
+.msec-h{font-family:var(--display);font-size:clamp(1.7rem,3.2vw,2.2rem);color:var(--cream);margin:0 0 14px}
+.msec-h.promo-h{color:#ff6b62}
+.item.ic{grid-template-columns:46px minmax(0,1fr) auto;align-items:center}
+.item.ic .art{grid-row:span 2;align-self:center}
+.item.ic .d{grid-column:2/-1}
+.art{width:44px;height:52px;display:block}
+.art svg{width:100%;height:100%;display:block;overflow:visible}
 .tabs button.promo-tab[aria-selected="true"]{background:var(--red);color:#fff;border-color:var(--red)}
 .menu-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px}
 @media (max-width:760px){.menu-cols{grid-template-columns:1fr}}
@@ -177,6 +187,7 @@ nav.main a.today::before{content:"";display:inline-block;width:7px;height:7px;bo
 .autor{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .autor .card{border:1px solid var(--line);border-radius:4px;padding:20px;background:var(--panel);display:grid;gap:8px;align-content:start}
 .autor .swatch{height:6px;border-radius:3px}
+.autor .art{width:84px;height:100px;justify-self:center;margin:4px 0 6px}
 .autor h4{font-family:var(--display);font-size:1.5rem;font-weight:600;margin:0}
 .autor p{margin:0;color:var(--muted);font-size:.9rem}
 .autor .p{font-family:var(--cond);font-size:1.4rem;color:var(--gold-hi)}
@@ -387,7 +398,7 @@ footer{border-top:1px solid var(--line);padding-block:28px 96px;color:var(--mute
           <p class="eyebrow" data-i="f1_w">TODO EL DÍA</p>
           <h2 data-i="f1_h">Carta Apero</h2>
         </div>
-        <div class="tabs" role="tablist" id="foodTabs" aria-label="Carta"></div>
+        <div class="tabs stick" role="tablist" id="foodTabs" aria-label="Carta"></div>
         <div id="foodPanel" role="tabpanel"></div>
       </div>
     </div>
@@ -406,7 +417,7 @@ footer{border-top:1px solid var(--line);padding-block:28px 96px;color:var(--mute
         <figure><img src="img/bar-espresso-martini.jpg" alt="Espresso Martini" loading="lazy" width="800" height="1120"><figcaption>Espresso Martini</figcaption></figure>
         <figure><img src="img/bar-schop-vpl.jpg" alt="Schop Kunstmann VPL" loading="lazy" width="800" height="1120"><figcaption data-i="ph_schop">Schop VPL</figcaption></figure>
       </div>
-      <div class="tabs" role="tablist" id="tabs" aria-label="Secciones del bar"></div>
+      <div class="tabs stick" role="tablist" id="tabs" aria-label="Secciones del bar"></div>
       <div id="panel" role="tabpanel"></div>
     </div>
   </section>
@@ -1039,14 +1050,136 @@ function renderFoodTabs(){
   $("#foodTabs").innerHTML = FOOD.map(g=>`<button role="tab" type="button" id="ftab-${g.k}" data-ftab="${g.k}" aria-selected="${g.k===foodTab}">${t("food_tabs")[g.k]}</button>`).join("");
 }
 function renderFoodPanel(){
-  const g = FOOD.find(x=>x.k===foodTab);
-  $("#foodPanel").setAttribute("aria-labelledby","ftab-"+foodTab);
   const row = ([n,p,d,tags=[]])=>`<div class="item"><span class="n">${trName(n)}${tags.includes("star")?`<span class="tag star">${t("tag_star")}</span>`:""}${tags.includes("veg")?`<span class="tag veg">${t("tag_veg")}</span>`:""}${tags.includes("share")?`<span class="tag share" title="${t("tag_share")}" aria-label="${t("tag_share")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><circle cx="17" cy="8" r="2.6"/><path d="M15.6 13.7c3.3-.4 6 2.1 6 5.3"/></svg>x2–3</span>`:""}${origName(n)?`<span class="orig">${origName(n)}</span>`:""}</span><span class="p">${fmt(p)}</span><span class="d">${d[lang]}${tags.includes("side")?`<br><span class="side-note">+ ${t("food_side")}</span>`:""}${tags.includes("sauce")?`<br><span class="side-note">+ ${t("food_sauce").x}</span>`:""}</span></div>`;
-  const half = Math.ceil(g.items.length/2);
-  const cols = g.items.length>6 ? [g.items.slice(0,half),g.items.slice(half)] : [g.items];
-  $("#foodPanel").innerHTML = (g.note?`<p class="gnote" style="margin-bottom:12px">${t("food_note")[g.note]}</p>`:"")+`<div class="menu-cols">`+cols.map(c=>`<div class="group">${c.map(row).join("")}</div>`).join("")+`</div>`;
+  $("#foodPanel").innerHTML = FOOD.map(g=>{
+    const half = Math.ceil(g.items.length/2);
+    const cols = g.items.length>6 ? [g.items.slice(0,half),g.items.slice(half)] : [g.items];
+    return `<div class="msec" id="fsec-${g.k}" data-k="${g.k}" role="tabpanel" aria-labelledby="ftab-${g.k}"><h3 class="msec-h">${t("food_tabs")[g.k]}</h3>`+(g.note?`<p class="gnote" style="margin-bottom:12px">${t("food_note")[g.note]}</p>`:"")+`<div class="menu-cols">`+cols.map(c=>`<div class="group">${c.map(row).join("")}</div>`).join("")+`</div></div>`;
+  }).join("");
+  spy("#foodPanel","#foodTabs","ftab");
 }
-$("#foodTabs").addEventListener("click",e=>{ const b=e.target.closest("button[data-ftab]"); if(!b) return; foodTab=b.dataset.ftab; renderFoodTabs(); renderFoodPanel(); });
+$("#foodTabs").addEventListener("click",e=>{ const b=e.target.closest("button[data-ftab]"); if(!b) return; foodTab=b.dataset.ftab; setActiveTab("#foodTabs","ftab",foodTab); const el=$("#fsec-"+foodTab); if(el) el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}); });
+
+
+/* ---------- Ilustraciones de tragos (SVG dibujado en la página) ---------- */
+const GLASS = {
+  highball:{g:'<rect x="11" y="6" width="18" height="38" rx="2"/>',l:'<rect x="12" y="14" width="16" height="29" rx="1"/>',ice:[[14,16],[20,22],[15,29]],top:14},
+  rocks:{g:'<rect x="7" y="20" width="26" height="24" rx="2.5"/>',l:'<rect x="8" y="26" width="24" height="17" rx="1.5"/>',ice:[[11,27],[19,29]],top:26},
+  balloon:{g:'<path d="M7 7C7 25 11 32 20 32S33 25 33 7Z"/><path d="M20 32V44M13 44H27"/>',l:'<path d="M7.6 15C8.5 26 12.5 31 20 31S31.5 26 32.4 15Z"/>',ice:[[11,17],[20,19]],top:15},
+  coupe:{g:'<path d="M5 13C6 24 12.5 28 20 28S34 24 35 13Z"/><path d="M20 28V44M13 44H27"/>',l:'<path d="M6 15.5C7.5 23 13 26.8 20 26.8S32.5 23 34 15.5Z"/>',top:15.5},
+  martini:{g:'<path d="M4 9H36L20 27Z"/><path d="M20 27V44M13 44H27"/>',l:'<path d="M7.5 12.5H32.5L20 26Z"/>',top:12.5},
+  wine:{g:'<path d="M11 4C10 21 13 27 20 27S30 21 29 4Z"/><path d="M20 27V44M13 44H27"/>',l:'<path d="M10.8 14C11.3 22 14 26 20 26S28.7 22 29.2 14Z"/>',top:14},
+  flute:{g:'<path d="M15 2C14.5 21 16 28 20 28S25.5 21 25 2Z"/><path d="M20 28V44M14 44H26"/>',l:'<path d="M14.9 8C14.8 21 16.3 27 20 27S25.2 21 25.1 8Z"/>',top:8,bub:1},
+  pint:{g:'<path d="M9 4H31L28.5 44H11.5Z"/>',l:'<path d="M9.8 12H30.2L27.7 43H12.3Z"/>',top:12,foam:'<path d="M9.4 7H30.6L30.2 12.5H9.8Z"/>'},
+  shot:{g:'<path d="M12 22H28L26 44H14Z"/>',l:'<path d="M12.8 27H27.2L25.6 43H14.4Z"/>',top:27},
+  hurricane:{g:'<path d="M12 4C10 14 15 18 14 24S11 34 15 38H25C29 34 25 30 26 24S30 14 28 4Z"/><path d="M20 38V44M14 44H26"/>',l:'<path d="M11.6 12C11.5 16 15 19 14.6 24S11.7 33.5 15.4 37.2H24.6C28.3 33.5 25 29 25.4 24S28.5 16 28.4 12Z"/>',top:12}
+};
+const ARTS = {
+  can:c=>`<rect x="11" y="5" width="18" height="39" rx="3" fill="${c[0]}"/><rect x="11" y="5" width="18" height="4" rx="2" fill="#cfd3d6"/><rect x="11" y="40" width="18" height="4" rx="2" fill="#cfd3d6"/><path d="M11 18L29 13V27L11 32Z" fill="${c[1]}"/><circle cx="20" cy="22.5" r="3.4" fill="${c[2]}"/>`,
+  beerbottle:c=>`<path d="M17 3H23V12C23 15 28 17 28 22V42Q28 44 26 44H14Q12 44 12 42V22C12 17 17 15 17 12Z" fill="${c[0]}"/><rect x="16.5" y="2" width="7" height="3" rx="1" fill="#d9b44a"/><rect x="12" y="25" width="16" height="11" fill="${c[1]}"/><rect x="14.5" y="28.5" width="11" height="2" fill="${c[0]}" opacity=".6"/>`,
+  soda:c=>`<path d="M17.5 4H22.5V12C22.5 15 27 17 27 21V42Q27 44 25 44H15Q13 44 13 42V21C13 17 17.5 15 17.5 12Z" fill="${c[0]}" opacity=".9"/><rect x="17" y="2.5" width="6" height="3" rx="1" fill="#c9973f"/><rect x="13" y="24" width="14" height="12" fill="#f4ecd8"/><rect x="15" y="27.5" width="10" height="2" fill="${c[1]}"/><rect x="16.5" y="31" width="7" height="1.5" fill="${c[1]}"/>`,
+  bottle:c=>`<path d="M17 2H23V11C23 13 29 14 29 19V42Q29 45 26 45H14Q11 45 11 42V19C11 14 17 13 17 11Z" fill="${c[0]}" opacity=".92"/><rect x="16.5" y="1" width="7" height="4" rx="1" fill="${c[2]||'#2a2018'}"/><rect x="11" y="24" width="18" height="13" fill="${c[1]}"/><rect x="14" y="28" width="12" height="1.8" fill="#2a2018" opacity=".7"/><rect x="15.5" y="31.5" width="9" height="1.4" fill="#2a2018" opacity=".5"/>`,
+  mug:c=>`<path d="M29 17H33C36.5 17 36.5 34 33 34H29" fill="none" stroke="#b8733a" stroke-width="2.6"/><rect x="7" y="11" width="22" height="33" rx="3" fill="#c47a3c"/><rect x="7" y="11" width="22" height="33" rx="3" fill="url(#cu)"/><path d="M10 15V40" stroke="#f3c08a" stroke-width="1.6" opacity=".7"/><circle cx="12" cy="9" r="3.2" fill="#8fc04a"/><circle cx="12" cy="9" r="1.8" fill="#d9f0a6"/><path d="M22 10C24 4 30 4 31 6C28 7 25 8 22 10Z" fill="#3f8a3a"/>`,
+  pitcher:c=>`<path d="M9 6H28L26 9C31 9 34 13 34 19S31 29 27.5 30" fill="none" stroke="#f5efe2" stroke-opacity=".55" stroke-width="2"/><path d="M8 6H28L27 44H10Z" fill="#fff" fill-opacity=".06" stroke="#f5efe2" stroke-opacity=".55" stroke-width="1.3"/><path d="M8.9 14H27.6L26.9 43H10.9Z" fill="${c[0]}"/><circle cx="14" cy="20" r="3" fill="#f39a2a"/><circle cx="21" cy="27" r="3" fill="#f6d04a"/><circle cx="16" cy="34" r="2.6" fill="#8fc04a"/>`
+};
+function garnish(k){
+  return ({
+    lime:'<circle cx="31" cy="8" r="5" fill="#7cb342"/><circle cx="31" cy="8" r="3.7" fill="#d8ef9b"/><path d="M31 4.4V11.6M27.4 8H34.6" stroke="#7cb342" stroke-width=".7"/>',
+    lemon:'<circle cx="31" cy="8" r="5" fill="#f2c94c"/><circle cx="31" cy="8" r="3.7" fill="#fbeaa0"/><path d="M31 4.4V11.6M27.4 8H34.6" stroke="#f2c94c" stroke-width=".7"/>',
+    orange:'<circle cx="31" cy="8" r="5.4" fill="#f08a24"/><circle cx="31" cy="8" r="4" fill="#ffc26b"/><path d="M31 4V12M27 8H35M28.2 5.2L33.8 10.8M33.8 5.2L28.2 10.8" stroke="#f08a24" stroke-width=".6"/>',
+    mint:'<path d="M17 9C15 3 21 1 23 3C22 6 20 8 17 9Z" fill="#43a047"/><path d="M21 10C22 4 28 4 29 6C27 8 24 9 21 10Z" fill="#2e7d32"/>',
+    cherry:'<path d="M22 7Q24 1 29 0" stroke="#5a3a1a" stroke-width=".9" fill="none"/><circle cx="21.5" cy="9" r="3" fill="#c1121f"/>',
+    pine:'<path d="M27 11L33 3L36 11Z" fill="#f6c343"/><path d="M30 4L31 -1M32 4L35 0" stroke="#4caf50" stroke-width="1.4"/>',
+    beans:'<ellipse cx="17" cy="11.3" rx="1.6" ry="1" fill="#2a160c"/><ellipse cx="20" cy="11" rx="1.6" ry="1" fill="#2a160c"/><ellipse cx="23" cy="11.3" rx="1.6" ry="1" fill="#2a160c"/>',
+    straw:'<path d="M23 16L30 1" stroke="#e85d75" stroke-width="1.8" stroke-linecap="round"/>',
+    salt:'<path d="M5.5 12.6H34.5" stroke="#fff" stroke-width="1.8" stroke-dasharray="1.2 1"/>',
+    cream:'<ellipse cx="20" cy="14" rx="8" ry="3.2" fill="#fbf3e2"/>',
+    rimred:'<path d="M9.5 7.2H30.5" stroke="#c0392b" stroke-width="2.2"/>'
+  })[k]||"";
+}
+function drinkSVG(spec){
+  const [kind,col,gar=[],opt={}] = spec;
+  let body;
+  if(ARTS[kind]) body = ARTS[kind](Array.isArray(col)?col:[col,"#f4ecd8","#c9973f"]);
+  else {
+    const G = GLASS[kind];
+    const liq = G.l.replace(/\/>/g,` fill="${col}" fill-opacity="${opt.a||.92}"/>`);
+    const ice = opt.ice===false||!G.ice ? "" : G.ice.map(([x,y])=>`<rect x="${x}" y="${y}" width="6" height="6" rx="1.2" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-opacity=".35" stroke-width=".5"/>`).join("");
+    const foam = opt.foam ? (G.foam||`<path d="${foamPath(kind)}"/>`).replace(/\/>/,` fill="${opt.foam}"/>`) : "";
+    const bub = G.bub ? '<circle cx="19" cy="22" r=".8" fill="#fff" opacity=".7"/><circle cx="21" cy="17" r=".7" fill="#fff" opacity=".7"/><circle cx="19.6" cy="12" r=".6" fill="#fff" opacity=".7"/>' : "";
+    const glass = G.g.replace(/\/>/g,` fill="#fff" fill-opacity=".05" stroke="#f5efe2" stroke-opacity=".6" stroke-width="1.3" stroke-linejoin="round"/>`);
+    body = liq+ice+foam+bub+glass;
+  }
+  return `<svg viewBox="-2 -2 44 50" aria-hidden="true" focusable="false">${kind==="mug"?'<defs><linearGradient id="cu" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>':""}${body}${gar.map(garnish).join("")}</svg>`;
+}
+function foamPath(kind){
+  return ({coupe:"M6 15.5C6.3 17.5 6.7 18.6 7.3 19.6H32.7C33.3 18.6 33.7 17.5 34 15.5Z",martini:"M7.5 12.5H32.5L30.3 15.2H9.7Z",rocks:"M8 26H32V29H8Z",highball:"M12 14H28V17H12Z",balloon:"M7.6 15C7.8 17 8 18 8.3 19H31.7C32 18 32.2 17 32.4 15Z"})[kind]||"";
+}
+const DRINK_ART = [
+  // [regex sobre el nombre, especificación]
+  [/red bull/i, ["can",["#1f3f8f","#c8ccd2","#d6232a"]]],
+  [/fentimans/i, ["soda",["#cfe6d8","#2e6b4a"]]],
+  [/^jugos/i, ["highball","#f39c2b",["orange","straw"]]],
+  [/^limonadas/i, ["highball","#f4e27a",["lemon","mint"]]],
+  [/^bebidas/i, ["highball","#4a2416",["lemon","straw"]]],
+  [/tropical gin/i, ["balloon","#f39a3a",["orange"]]],
+  [/verano intenso/i, ["balloon","#e2475a",["cherry"]]],
+  [/dragon gin/i, ["balloon","#d63384",["lime"]]],
+  [/summer drink/i, ["balloon","#f6d35a",["lemon"]]],
+  [/gin tonic/i, ["balloon","#e6f3f2",["lime"],{a:.55}]],
+  [/beefeater pink/i, ["balloon","#f4a6b8",["cherry"],{a:.75}]],
+  [/hendrick/i, ["balloon","#e6f3f2",["lime"],{a:.55}]],
+  [/tanqueray|bombay|beefeater/i, ["balloon","#e6f3f2",["lemon"],{a:.55}]],
+  [/botanical beer/i, ["pint","#e8b84a",["lemon"],{foam:"#fbf3e2",ice:false}]],
+  [/pisco sour/i, ["coupe","#e9edc0",[],{foam:"#fbf6ea"}]],
+  [/margarita/i, ["coupe","#d6ea8e",["salt","lime"]]],
+  [/caipiroska|caipirinha/i, ["rocks","#e7f2c4",["lime"]]],
+  [/mojito royal/i, ["flute","#d9efb0",["mint"]]],
+  [/mojito/i, ["highball","#d3edb0",["mint","lime"]]],
+  [/daiquir/i, ["martini","#f07a8a",["cherry"]]],
+  [/moscow mule|london mule|tennessee mule/i, ["mug"]],
+  [/aperol spritz/i, ["balloon","#f2662a",["orange"]]],
+  [/ramazzotti spritz/i, ["balloon","#ea6b85",["orange"]]],
+  [/limoncello/i, ["balloon","#f4e05a",["lemon"]]],
+  [/jarra de sangr/i, ["pitcher",["#8a1c2b"]]],
+  [/sangr/i, ["rocks","#8a1c2b",["orange"]]],
+  [/terremoto/i, ["highball","#e9cf8a",["cream","straw"],{ice:false}]],
+  [/piña colada/i, ["hurricane","#f6edd3",["pine","cherry"]]],
+  [/whisky smash/i, ["rocks","#d6993a",["mint","lemon"]]],
+  [/negroni/i, ["rocks","#c0262d",["orange"]]],
+  [/collins/i, ["highball","#f1ecc6",["lemon","cherry"]]],
+  [/cosmopolitan/i, ["martini","#e0436e",["lime"]]],
+  [/capit/i, ["martini","#8a2f1c",["cherry"]]],
+  [/espresso martini/i, ["martini","#3b2217",["beans"],{foam:"#c79a6a"}]],
+  [/sin alcohol/i, null], // se resuelve por grupo
+  [/michelada/i, ["pint","#c0532f",["lime"],{foam:"#f3dcc4"}]],
+  [/chelada/i, ["pint","#e8b84a",["lime"],{foam:"#fbf3e2"}]]
+];
+const BEER_COL = {"Kunstmann Torobayo":"#c8741e","VPL Sin Filtrar":"#e0a43a","Austral Calafate":"#6e2342","Dolbek Maquí":"#5a1e3a","Royal Guard":"#e9b940","Heineken":"#ebc24a"};
+function drinkSpec(n,tab,g){
+  for(const [re,sp] of DRINK_ART){ if(re.test(n)){ if(sp) return sp; break; } }
+  if(/heineken/i.test(n) && g!=="schop") return ["beerbottle",["#2f7d3a","#e9e2cf"]];
+  if(g==="botellasCerveza"||g==="cervezas00") return ["beerbottle",[/austral/i.test(n)?"#3d2a1a":"#6b3a18","#efe4c8"]];
+  if(g==="schop") return ["pint",BEER_COL[n]||"#e0a43a",[],{foam:"#fbf3e2",ice:false}];
+  if(g==="mocktails") return ["highball","#d3edb0",["mint","lime"]];
+  if(g==="espumantes") return ["flute","#f1df9a"];
+  if(g==="sauvignon"||g==="chardonnay") return ["wine","#efe0a0",[],{ice:false}];
+  if(tab==="wine") return ["wine","#6e1427"];
+  if(g==="shots") return ["shot","#e9c46a",["lime"]];
+  if(g==="licores") return ["highball","#3a2217",["lemon"]];
+  const amber=/johnnie|ballantine|chivas|jameson|jack|havana|santa teresa|ron /i.test(n);
+  if(tab==="bottles"){
+    if(/j[äa]germeister/i.test(n)) return ["bottle",["#1f3b22","#e1b04a","#c2541b"]];
+    if(/tequila/i.test(n)) return ["bottle",["#e0b04a","#f4ecd8"]];
+    if(/johnnie negro/i.test(n)) return ["bottle",["#5a3412","#1a1a1a","#c9973f"]];
+    if(/johnnie rojo/i.test(n)) return ["bottle",["#9a5a1c","#b3262b","#c9973f"]];
+    return ["bottle",[amber?"#a8601e":"#dfe7ea", "#f4ecd8"]];
+  }
+  if(tab==="spirits") return ["rocks",amber?"#b5651d":"#e8eef2",[],{a:amber?.9:.35}];
+  return null;
+}
+function drinkArt(n,tab,g){ const sp=drinkSpec(n,tab,g); return sp?`<span class="art">${drinkSVG(sp)}</span>`:""; }
+const AUTOR_ART = {"Pasión Ígnea":["coupe","#e9892a",["lime"]],"Apero Rosé":["coupe","#e87a86",["cherry"]],"Sunset Caribeño":["highball","#2bb5a6",["pine","straw"]],"Dama Azul":["coupe","#2d6fd1",["lemon"],{foam:"#eef3fb"}]};
 
 /* ---------- Bar ---------- */
 const TAB_ORDER = ["promos","autor","classics","noalc","beer","gin","spirits","wine","bottles"];
@@ -1056,18 +1189,19 @@ function renderTabs(){
 }
 // Happy Hour activo ahora: lunes a sábado 15:30–22:00, no feriados (hora de Chile)
 function hhActivo(){ try{ const sn=santiagoNow(); return sn.dow!==0 && !esFeriado(sn.iso) && sn.min>=15*60+30 && sn.min<22*60; }catch(e){ return true; } }
-function itemRow([n,p,hh,flag]){
+function itemRow([n,p,hh,flag],tabK,gK){
   let tags="";
   if(hh && hhActivo()) tags+=`<span class="tag hh">${t("tag_hh")} ${fmt(hh)}</span>`;
   if(flag==="plus") tags+=`<span class="tag plus">${t("tag_plus")}</span>`;
   if(flag==="na") tags+=`<span class="tag na">${t("tag_na")}</span>`;
   if(flag==="add") tags+=`<span class="tag plus">${t("tag_add")}</span>`;
-  return `<div class="item"><span class="n">${trName(n)}${tags}${origName(n)?`<span class="orig">${origName(n)}</span>`:""}</span><span class="p">${fmt(p)}</span></div>`;
+  const art = tabK ? drinkArt(n,tabK,gK) : "";
+  return `<div class="item${art?" ic":""}">${art}<span class="n">${trName(n)}${tags}${origName(n)?`<span class="orig">${origName(n)}</span>`:""}</span><span class="p">${fmt(p)}</span></div>`;
 }
 function groups(key){
   const note = t("gnote")[key];
   const hasHH = MENU[key].some(g=>g.items.some(i=>i[2]));
-  return (note?`<p class="gnote" style="margin-bottom:16px">${note}</p>`:"")+`<div class="menu-cols">`+MENU[key].map(g=>`<div class="group"><h3>${t("groups")[g.g]}</h3>${t("gnote")[g.g]?`<p class="gnote">${t("gnote")[g.g]}</p>`:""}${g.items.map(itemRow).join("")}</div>`).join("")+`</div>`+(hasHH?`<p class="gnote" style="margin-top:16px">${t("hh_legend")}</p>`:"");
+  return (note?`<p class="gnote" style="margin-bottom:16px">${note}</p>`:"")+`<div class="menu-cols">`+MENU[key].map(g=>`<div class="group"><h3>${t("groups")[g.g]}</h3>${t("gnote")[g.g]?`<p class="gnote">${t("gnote")[g.g]}</p>`:""}${g.items.map(i=>itemRow(i,key,g.g)).join("")}</div>`).join("")+`</div>`+(hasHH?`<p class="gnote" style="margin-top:16px">${t("hh_legend")}</p>`:"");
 }
 function promos(){
   const singles = [];
@@ -1089,15 +1223,35 @@ function promos(){
   </div>`;
 }
 function autor(){
-  return `<div class="autor">${AUTOR.map(a=>`<div class="card"><div class="swatch" style="background:${a.c}"></div><h4>${a.n}</h4><p>${a.d[lang]}</p><span class="p">${fmt(9900)}</span></div>`).join("")}</div>
+  return `<div class="autor">${AUTOR.map(a=>`<div class="card">${AUTOR_ART[a.n]?`<span class="art">${drinkSVG(AUTOR_ART[a.n])}</span>`:`<div class="swatch" style="background:${a.c}"></div>`}<h4>${a.n}</h4><p>${a.d[lang]}</p><span class="p">${fmt(9900)}</span></div>`).join("")}</div>
   <p class="gnote" style="margin-top:16px"><span class="tag hh" style="margin:0 6px 0 0">${t("pr_mon")} 2x1</span>${t("pr_mon_p")}</p>`;
 }
 function renderPanel(){
-  $("#panel").setAttribute("aria-labelledby","tab-"+tab);
-  $("#panel").innerHTML = tab==="promos"?promos():tab==="autor"?autor():groups(tab);
+  $("#panel").innerHTML = TAB_ORDER.map(k=>`<div class="msec" id="bsec-${k}" data-k="${k}" role="tabpanel" aria-labelledby="tab-${k}"><h3 class="msec-h${k==="promos"?" promo-h":""}">${t("tabs")[k]}</h3>${k==="promos"?promos():k==="autor"?autor():groups(k)}</div>`).join("");
+  spy("#panel","#tabs","tab");
 }
+/* Carta continua: las pestañas saltan a cada sección y se marcan solas al hacer scroll */
+var _spies = {};
+function setActiveTab(tabsSel,attr,k){
+  const bar=$(tabsSel); if(!bar) return;
+  bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected", b.dataset[attr]===k));
+  const b=bar.querySelector(`button[data-${attr}="${k}"]`);
+  if(b){ const l=b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2; bar.scrollTo({left:Math.max(0,l),behavior:"smooth"}); }
+}
+function spy(panelSel,tabsSel,attr){
+  if(_spies[panelSel]) _spies[panelSel].disconnect();
+  if(!("IntersectionObserver" in window)) return;
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ const k=e.target.dataset.k; if(attr==="tab") tab=k; else foodTab=k; setActiveTab(tabsSel,attr,k); } });
+  },{rootMargin:"-30% 0px -60% 0px"});
+  document.querySelectorAll(panelSel+" .msec").forEach(el=>io.observe(el));
+  _spies[panelSel]=io;
+}
+function hdrH(){ const h=document.querySelector("header"); const x=document.querySelector(".xmas-bar"); return (h?h.getBoundingClientRect().height:64); }
+function syncHdr(){ document.documentElement.style.setProperty("--hdrH", Math.round(hdrH())+"px"); }
+window.addEventListener("resize",syncHdr); window.addEventListener("load",syncHdr); syncHdr();
 let _hhPrev = hhActivo(); setInterval(()=>{ const v=hhActivo(); if(v!==_hhPrev){ _hhPrev=v; renderPanel(); } },60000);
-$("#tabs").addEventListener("click",e=>{ const b=e.target.closest("button[data-tab]"); if(!b) return; tab=b.dataset.tab; renderTabs(); renderPanel(); try{history.replaceState(null,"","#bar")}catch(_){} });
+$("#tabs").addEventListener("click",e=>{ const b=e.target.closest("button[data-tab]"); if(!b) return; tab=b.dataset.tab; setActiveTab("#tabs","tab",tab); const el=$("#bsec-"+tab); if(el) el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}); });
 
 /* ---------- Reservas ---------- */
 const MAX_PEOPLE = 10;
