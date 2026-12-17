@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Se puede instalar como app en el celular (Agregar a pantalla de inicio) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f1b16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Reservas Apero">
+<link rel="apple-touch-icon" href="../img/app-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../img/app-192.png">
+<meta name="robots" content="noindex,nofollow">
+<title>Libro de reservas · Apero Restobar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f4efe7;--card:#fff;--ink:#1f1b16;--muted:#6b6259;--line:#e6dccd;--accent:#c4502f;--accent-dark:#a13f23;--dark:#1f1b16;
+        --ok:#1f8a4c;--seat:#2563eb;--done:#6b7280;--no:#b45309;--cancel:#b3202a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
+  [hidden]{display:none!important}
+
+  /* Login */
+  .login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login form{background:#fff;border-radius:20px;padding:34px 28px;width:100%;max-width:360px;box-shadow:0 10px 40px rgba(0,0,0,.08);text-align:center}
+  .login img{height:64px;margin-bottom:14px}
+  .login h1{font-size:1.35rem;margin-bottom:4px}
+  .login p{color:var(--muted);font-size:.9rem;margin-bottom:20px}
+  .pin{width:100%;font-size:1.6rem;letter-spacing:.5em;text-align:center;padding:12px;border:2px solid var(--line);border-radius:14px;margin-bottom:12px}
+  .pin:focus{outline:none;border-color:var(--accent)}
+  .btn{border:none;border-radius:12px;padding:11px 16px;font-weight:700;background:var(--accent);color:#fff;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn:hover{background:var(--accent-dark)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--ink)}
+  .btn.full{width:100%;justify-content:center}
+  .remember{display:flex;gap:8px;align-items:center;justify-content:center;font-size:.88rem;color:var(--muted);margin-bottom:12px;cursor:pointer}
+  .remember input{width:18px;height:18px}
+  .err{color:var(--cancel);font-weight:600;font-size:.88rem;min-height:1.2em;margin-top:8px}
+  .demo-note{background:#fff4d6;border:1px dashed #e0a43a;border-radius:10px;padding:8px 10px;font-size:.8rem;margin-top:16px;text-align:left}
+
+  /* Barra superior */
+  header{background:var(--dark);color:#fff;position:sticky;top:0;z-index:20}
+  .top{display:flex;align-items:center;gap:12px;padding:10px 18px;flex-wrap:wrap}
+  .top img{height:34px;border-radius:6px}
+  .top h1{font-size:1rem;font-weight:700;margin-right:auto}
+  .top h1 small{display:block;font-weight:500;opacity:.6;font-size:.75rem}
+  .datenav{display:flex;align-items:center;gap:6px}
+  .datenav button{background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:10px;padding:8px 12px;font-weight:700}
+  .datenav button:hover{background:rgba(255,255,255,.22)}
+  .datenav input{background:#fff;border:none;border-radius:10px;padding:7px 10px}
+  .top .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+  .live{font-size:.75rem;opacity:.7;display:flex;align-items:center;gap:6px}
+  .live i{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;animation:p 2s infinite}
+  @keyframes p{50%{opacity:.3}}
+
+  main{max-width:1280px;margin:0 auto;padding:18px}
+  .daytitle{font-size:1.5rem;font-weight:800;margin-bottom:12px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .daytitle span{font-size:.9rem;color:var(--muted);font-weight:500}
+  .daytitle #dayTitle{font-size:1.5rem;color:var(--ink);font-weight:800}
+  .daytitle #dayTitle::first-letter{text-transform:uppercase}
+
+  /* KPIs */
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+  .kpi{background:#fff;border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
+  .kpi b{display:block;font-size:1.6rem;font-weight:800;line-height:1.1}
+  .kpi span{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+
+  .layout{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+  .panel{background:#fff;border-radius:16px;border:1px solid var(--line);padding:16px}
+  .panel h2{font-size:1rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+  /* Filtros */
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:600}
+  .chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chips button em{font-style:normal;opacity:.6;margin-left:4px}
+  .search{flex:1;min-width:180px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+
+  /* Lista */
+  .hour{font-weight:800;font-size:.85rem;color:var(--muted);margin:14px 0 6px;display:flex;align-items:center;gap:8px}
+  .hour::after{content:"";flex:1;height:1px;background:var(--line)}
+  .res{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;border-left:5px solid var(--ok);background:#fff}
+  .res.sentada{border-left-color:var(--seat);background:#f3f7ff}
+  .res.finalizada{border-left-color:var(--done);opacity:.65}
+  .res.no_show{border-left-color:var(--no);background:#fff8ef}
+  .res.cancelada{border-left-color:var(--cancel);opacity:.55}
+  .res.cancelada .who b{text-decoration:line-through}
+  .res .hr{font-size:1.2rem;font-weight:800;text-align:center}
+  .res .hr small{display:block;font-size:.72rem;font-weight:600;color:var(--muted)}
+  .who b{font-size:1rem}
+  .who .meta{font-size:.85rem;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+  .who .meta a{color:inherit}
+  .who .notes{font-size:.85rem;margin-top:4px;background:#fbf7f1;border-radius:8px;padding:4px 8px;display:inline-block}
+  .tag{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#f1ebe2;margin-left:6px;vertical-align:middle;text-transform:uppercase;letter-spacing:.03em}
+  .tag.st{color:#fff}
+  .tag.confirmada{background:var(--ok)} .tag.sentada{background:var(--seat)} .tag.finalizada{background:var(--done)} .tag.no_show{background:var(--no)} .tag.cancelada{background:var(--cancel)}
+  .tag.big{background:#fde7d9;color:var(--accent-dark)}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .acts button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-size:.82rem;font-weight:700}
+  .acts button:hover{border-color:var(--ink)}
+  .acts .a-seat{background:var(--seat);border-color:var(--seat);color:#fff}
+  .acts .a-done{background:var(--ink);border-color:var(--ink);color:#fff}
+  .empty{color:var(--muted);text-align:center;padding:40px 10px}
+
+  /* Ocupación */
+  .occ-row{display:grid;grid-template-columns:46px 1fr 1fr;gap:6px;align-items:center;font-size:.78rem;margin-bottom:4px}
+  .occ-row.head{font-weight:700;color:var(--muted);text-transform:uppercase;font-size:.7rem}
+  .bar{height:16px;background:#f1ebe2;border-radius:6px;overflow:hidden;position:relative}
+  .bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+  .bar.mid i{background:#e0a43a} .bar.full i{background:var(--cancel)} .bar.blk{background:repeating-linear-gradient(45deg,#ddd,#ddd 4px,#eee 4px,#eee 8px)}
+  .bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.7rem}
+  .nd{display:flex;justify-content:space-between;align-items:center;width:100%;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;margin-bottom:6px;text-align:left;font-size:.88rem}
+  .nd:hover{border-color:var(--ink)}
+  .nd.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .nd b{text-transform:capitalize}
+  .nd span{font-weight:700;white-space:nowrap}
+  .blk-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#f6f6f6;border-radius:10px;margin-bottom:6px;font-size:.85rem}
+  .blk-item button{border:none;background:none;color:var(--cancel);font-weight:700}
+
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:30px 14px;z-index:50;overflow:auto}
+  .modal form{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:520px}
+  .modal h3{margin-bottom:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .f{margin-bottom:10px}
+  .f label{display:block;font-size:.8rem;font-weight:700;margin-bottom:4px;color:var(--muted)}
+  .f input,.f select,.f textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff}
+  .f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--accent)}
+  .mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;transition:.3s;z-index:60;max-width:90vw}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  /* ===== Vista Lista / Plano ===== */
+  .vista{display:inline-flex;background:rgba(255,255,255,.12);border-radius:10px;padding:3px}
+  .vista button{border:none;background:none;color:#fff;font-weight:700;padding:6px 12px;border-radius:8px;opacity:.75}
+  .vista button.on{background:#fff;color:var(--ink);opacity:1}
+  a.btn{text-decoration:none}
+  .mesa-tag{font-weight:700;color:var(--ink)}
+  .mesa-tag.sin{color:var(--cancel)}
+  /* ===== Plano de mesas ===== */
+  .pl-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .pl-tabs{display:inline-flex;background:#1b1b1b;border-radius:12px;padding:4px}
+  .pl-tabs button{border:none;background:none;color:#bbb;font-weight:700;padding:8px 16px;border-radius:9px}
+  .pl-tabs button.on{background:#fff;color:#111}
+  .pl-tabs button em{font-style:normal;font-weight:600;opacity:.7;margin-left:6px;font-size:.82rem}
+  .pl-time{display:inline-flex;align-items:center;gap:6px}
+  .pl-time button,.pl-time select{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-weight:700}
+  .pl-legend{display:flex;gap:12px;font-size:.78rem;color:var(--muted);flex-wrap:wrap;margin-left:auto}
+  .pl-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+  .lg-libre{background:#2a2a2a;border:1.5px solid #8a8a8a}.lg-res{background:#1f9d4c}.lg-sent{background:#2563eb}.lg-prox{background:#2a2a2a;border:1.5px solid #e0a43a}.lg-choque{background:#d93a3a}
+  .btn.sm{padding:7px 12px;font-size:.85rem}
+  .pl-body{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
+  .pl-side{background:#fff;border:1px solid var(--line);border-radius:14px;max-height:calc(100vh - 230px);overflow:auto}
+  .pl-side .ph{position:sticky;top:0;background:#faf7f2;font-size:.75rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:7px 12px;border-bottom:1px solid var(--line)}
+  .pl-side .ph.warn{background:#fdecec;color:var(--cancel)}
+  .pr{display:grid;grid-template-columns:46px 1fr auto;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+  .pr:hover{background:#fbf8f3}.pr.on{background:#fff4e8;box-shadow:inset 4px 0 0 var(--accent)}
+  .pr b{font-size:.92rem}.pr .h{font-weight:800}.pr small{display:block;color:var(--muted);font-size:.78rem}
+  .pr .ms{font-size:.78rem;font-weight:800;background:#eef7f1;color:#176b37;border-radius:6px;padding:2px 6px;white-space:nowrap}
+  .pr .ms.sin{background:#fdecec;color:var(--cancel)}.pr .ms.sent{background:#e7eefc;color:#2547a0}
+  .pr.otra{opacity:.55}
+  .pl-stage{background:#151515;border-radius:16px;padding:14px;overflow:hidden;position:relative;min-height:300px}
+  .pl-canvas{position:relative;transform-origin:0 0}
+  .mesa{position:absolute;border:1.5px solid #8a8a8a;background:#242424;border-radius:8px;color:#ddd;display:flex;align-items:center;justify-content:center;
+        font-size:.82rem;font-weight:700;cursor:pointer;user-select:none;transition:box-shadow .15s,transform .15s;text-align:center;line-height:1.1}
+  .mesa::before,.mesa::after{content:"";position:absolute;left:30%;right:30%;height:4px;border-radius:3px;background:#6b6b6b}
+  .mesa::before{top:-7px}.mesa::after{bottom:-7px}
+  .mesa .num{position:absolute;top:-21px;left:0;right:0;font-size:.7rem;color:#cfcfcf;font-weight:700}
+  .mesa .cap{letter-spacing:.06em}
+  .mesa .oc{display:flex;flex-direction:column;align-items:stretch;width:100%;padding:3px;gap:1px}
+  .mesa .oc b{background:rgba(0,0,0,.35);border-radius:4px;font-size:.68rem;padding:1px 0}
+  .mesa .oc span{font-size:.66rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mesa .oc small{font-size:.64rem;opacity:.9}
+  .mesa .libre{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .mesa .prox{font-size:.6rem;color:#e0a43a;font-weight:800;white-space:nowrap;letter-spacing:0}
+  .mesa.m-res{background:#1f9d4c;border-color:#1f9d4c;color:#fff}.mesa.m-res::before,.mesa.m-res::after{background:#1f9d4c}
+  .mesa.m-sent{background:#2563eb;border-color:#2563eb;color:#fff}.mesa.m-sent::before,.mesa.m-sent::after{background:#2563eb}
+  .mesa.m-choque{background:#d93a3a;border-color:#d93a3a;color:#fff}
+  .mesa.tiene-prox{border-color:#e0a43a}
+  .mesa.marcada{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--accent);z-index:2}
+  .mesa.elegida{background:#fff;color:#111;border-color:#fff;box-shadow:0 0 0 3px #e0a43a;z-index:2}
+  .mesa:hover{transform:translateY(-1px)}
+  .pl-canvas.editando .mesa{cursor:grab;border-style:dashed}
+  .pl-canvas.editando .mesa.arrastrando{cursor:grabbing;box-shadow:0 8px 20px rgba(0,0,0,.6);z-index:5}
+  .pl-hint{font-size:.85rem;background:#fff8e6;border:1px solid #ecd9a8;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .pl-hint b{margin-right:auto}
+  .pl-sel{position:sticky;bottom:10px;margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:flex;gap:14px;align-items:center;flex-wrap:wrap;z-index:10}
+  .pl-sel .info{margin-right:auto;min-width:220px}
+  .pl-sel .info b{font-size:1.05rem}
+  .pl-sel .info small{display:block;color:var(--muted)}
+  .pl-sel .acts button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700}
+  .pl-sel .acts button.a-seat{background:var(--seat);border-color:var(--seat);color:#fff}
+  .pl-sel .acts button.a-done{background:var(--done);border-color:var(--done);color:#fff}
+  .pl-sel .acts button.a-mesa{background:#111;border-color:#111;color:#fff}
+  .pl-sel .f{display:flex;flex-direction:column;font-size:.75rem;color:var(--muted);font-weight:700}
+  .pl-sel .f input,.pl-sel .f select{border:1.5px solid var(--line);border-radius:8px;padding:7px 8px;width:90px;font-weight:600;color:var(--ink)}
+  @media(max-width:900px){.pl-body{grid-template-columns:1fr}.pl-side{order:2;max-height:none}.pl-legend{margin-left:0}}
+  @media(max-width:1000px){.layout{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:600px){.res{grid-template-columns:52px 1fr}.acts{grid-column:1/-1;justify-content:flex-start}.grid2{grid-template-columns:1fr}.top h1 small{display:none}}
+  /* Celular: barra superior compacta (fecha y vista en una fila, botones chicos) */
+  @media(max-width:700px){
+    .top{gap:8px;padding:8px 10px}
+    .top img{height:30px}.top h1{font-size:.95rem;margin-right:auto}
+    .top .btn{padding:7px 10px;font-size:.82rem;border-radius:10px}
+    #btnNew{order:1}#btnOut{order:2}
+    .datenav{order:3;flex:1 1 100%}.datenav input{flex:1;min-width:0}.datenav button{padding:7px 11px}
+    .vista{order:4;flex:1 1 100%}.vista button{flex:1;padding:7px 8px;font-size:.88rem;white-space:nowrap}
+    .live{order:5}
+    .top a.btn,#btnPrint{order:6;flex:1;justify-content:center}
+    #btnPrint{flex:0 0 auto}
+    main{padding:12px}
+    .daytitle{font-size:1.1rem;margin-bottom:8px}.daytitle #dayTitle{font-size:1.15rem}
+    .kpis{gap:6px;margin-bottom:12px}.kpi{padding:8px 10px}
+    .pl-legend{font-size:.72rem;gap:8px}
+    .pl-sel{bottom:6px;padding:10px 12px}.pl-sel .acts{display:flex;flex-wrap:wrap;gap:6px}
+  }
+
+  /* Hoja impresa: una línea por reserva */
+  #printSheet{display:none}
+  /* =====================================================================
+     TEMA OSCURO (fondo negro, como el sistema de mesas que usa el local)
+     ===================================================================== */
+  :root{--bg:#000;--card:#141414;--ink:#f2f2f2;--muted:#9b9b9b;--line:#2b2b2b;--dark:#000}
+  html{color-scheme:dark}
+  body{background:#000;color:var(--ink)}
+  button,input,select,textarea{color:inherit}
+  header{background:#000;border-bottom:1px solid #222}
+  .top img{border:1px solid #333}
+  .login form{background:#141414;border:1px solid #2b2b2b;box-shadow:none}
+  .pin,.search,.f input,.f select,.f textarea,.datenav input,.pl-sel .f input,.pl-sel .f select{background:#0c0c0c;color:#f2f2f2;border-color:#333}
+  .btn.ghost,.top .btn.ghost{background:#141414;color:#f2f2f2;border-color:#333}
+  .btn.ghost:hover,.top .btn.ghost:hover{border-color:#777}
+  .demo-note{background:#2a2208;color:#f3e2b3;border-color:#7a6224}
+  .kpi,.panel{background:#111;border-color:#242424}
+  .chips button,.acts button,.nd,.pl-time button,.pl-time select,.pl-sel .acts button{background:#161616;color:#e8e8e8;border-color:#333}
+  .chips button.on,.nd.on{background:#fff;color:#111;border-color:#fff}
+  .acts button:hover,.nd:hover{border-color:#777}
+  .acts .a-done{background:#e8e8e8;border-color:#e8e8e8;color:#111}
+  .res{background:#111;border-color:#262626}
+  .res.sentada{background:#0d1730}
+  .res.no_show{background:#26190b}
+  .who .notes{background:#1d1d1d;color:#e6e6e6}
+  .tag{background:#262626;color:#ddd}
+  .tag.st{color:#fff}
+  .tag.big{background:#3a2216;color:#f5b08a}
+  .tag.cli-ok{background:#10301e;color:#6fe39b}.tag.cli-esp{background:#2a2208;color:#f3d37a}
+  .bar{background:#222}
+  .bar.blk{background:repeating-linear-gradient(45deg,#333,#333 4px,#1f1f1f 4px,#1f1f1f 8px)}
+  .blk-item{background:#181818}
+  .modal{background:rgba(0,0,0,.7)}
+  .modal form{background:#141414;border:1px solid #2b2b2b}
+  .toast{background:#f2f2f2;color:#111}
+  .vista{background:#1a1a1a}
+  .vista button.on{background:#fff;color:#111}
+  .mesa-tag{color:#e8e8e8}
+  .mesa-tag.sin{color:#ff7b7b}
+  .pl-tabs{background:#141414;border:1px solid #262626}
+  .pl-side{background:#111;border-color:#242424}
+  .pl-side .ph{background:#181818;border-color:#262626}
+  .pl-side .ph.warn{background:#3a1212;color:#ff8f8f}
+  .pr{border-color:#222}
+  .pr:hover{background:#1a1a1a}
+  .pr.on{background:#2a1a10}
+  .pr .ms{background:#10301e;color:#6fe39b}
+  .pr .ms.sin{background:#3a1212;color:#ff8f8f}
+  .pr .ms.sent{background:#122247;color:#8fb4ff}
+  .pl-stage{background:#0d0d0d;border:1px solid #222}
+  .pl-hint{background:#2a2208;border-color:#5c4a1a;color:#f3e2b3}
+  .pl-sel{background:#161616;border-color:#2b2b2b;box-shadow:0 10px 30px rgba(0,0,0,.7)}
+  .pl-sel .acts button.a-mesa{background:#fff;border-color:#fff;color:#111}
+  .pl-sel .acts button.a-done{background:#e8e8e8;border-color:#e8e8e8;color:#111}
+  @media print{
+    @page{size:A4 portrait;margin:10mm}
+    body{background:#fff}
+    #app>header,#app>main,.toast,.modal{display:none!important}
+    #printSheet{display:block;font-size:10.5pt;color:#000}
+    #printSheet h1{font-size:15pt;margin-bottom:2px;text-transform:none}
+    #printSheet h1::first-letter{text-transform:uppercase}
+    #printSheet .sub{font-size:9.5pt;margin-bottom:8px}
+    #printSheet table{width:100%;border-collapse:collapse}
+    #printSheet th{background:#eee;text-align:left;font-size:9pt;text-transform:uppercase;letter-spacing:.03em}
+    #printSheet th,#printSheet td{border:1px solid #999;padding:5px 6px;vertical-align:top}
+    #printSheet tr{break-inside:avoid}
+    #printSheet td.n{text-align:center;white-space:nowrap}
+    #printSheet td.nom{font-weight:700}
+    #printSheet td.tel{white-space:nowrap}
+    #printSheet td.chk{width:22px}
+    #printSheet tr.sentada td{background:#f3f3f3}
+    #printSheet .tot{margin-top:6px;font-size:9.5pt;text-align:right}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Ingreso con PIN ===== -->
+<section class="login" id="login">
+  <form id="loginForm">
+    <img src="../img/logo.png" alt="Apero Restobar">
+    <h1>Libro de reservas</h1>
+    <p>Ingresa el PIN del personal</p>
+    <input class="pin" id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" aria-label="PIN">
+    <label class="remember"><input type="checkbox" id="remember" checked> Recordar en este dispositivo</label>
+    <button class="btn full">Entrar</button>
+    <p class="err" id="loginErr"></p>
+    <p class="demo-note" id="loginDemo" hidden>🧪 <b>Modo demostración</b> (sin script de Google instalado). PIN de prueba: <b>1234</b>. Las reservas de prueba se guardan solo en este navegador.</p>
+  </form>
+</section>
+
+<!-- ===== Libro ===== -->
+<div id="app" hidden>
+<header>
+  <div class="top">
+    <img src="../img/logo.png" alt="">
+    <h1>Libro de reservas <small>Apero Restobar</small></h1>
+    <div class="datenav">
+      <button type="button" id="prev" aria-label="Día anterior">◀</button>
+      <button type="button" id="today">Hoy</button>
+      <button type="button" id="next" aria-label="Día siguiente">▶</button>
+      <input type="date" id="date" aria-label="Fecha">
+    </div>
+    <div class="vista" id="vista"><button type="button" data-v="lista" class="on">📋 Lista</button><button type="button" data-v="plano">🪑 Plano de mesas</button></div>
+    <span class="live" id="live"><i></i> En vivo</span>
+    <button class="btn" type="button" id="btnNew">+ Nueva reserva</button>
+    <a class="btn ghost" href="panel.html" title="Estadísticas y base de clientes">📊 Panel y clientes</a>
+    <button class="btn ghost" type="button" id="btnPrint" title="Imprimir lista del día">🖨️</button>
+    <button class="btn ghost" type="button" id="btnOut">Salir</button>
+  </div>
+</header>
+
+<main>
+  <div class="daytitle"><span id="dayTitle"></span><span id="dayHours"></span></div>
+  <div class="kpis" id="kpis"></div>
+
+  <!-- ===== Plano de mesas ===== -->
+  <section id="vPlano" hidden>
+    <div class="pl-bar">
+      <div class="pl-tabs" id="plTabs"></div>
+      <div class="pl-time">
+        <button type="button" id="plPrev" aria-label="Horario anterior">◀</button>
+        <select id="plHora" aria-label="Horario"></select>
+        <button type="button" id="plNext" aria-label="Horario siguiente">▶</button>
+      </div>
+      <div class="pl-legend"><span><i class="lg-libre"></i>Libre</span><span><i class="lg-res"></i>Reservada</span><span><i class="lg-sent"></i>Sentada</span><span><i class="lg-prox"></i>Reservada más tarde</span><span><i class="lg-choque"></i>Dos reservas</span></div>
+      <button class="btn ghost sm" type="button" id="plEdit">✏️ Editar plano</button>
+    </div>
+    <div class="pl-hint" id="plHint" hidden></div>
+    <div class="pl-body">
+      <aside class="pl-side" id="plSide"></aside>
+      <div class="pl-stage" id="plStage"><div class="pl-canvas" id="plCanvas"></div></div>
+    </div>
+    <div class="pl-sel" id="plSel" hidden></div>
+  </section>
+
+  <div class="layout" id="vLista">
+    <section class="panel">
+      <div class="tools">
+        <div class="chips" id="filters"></div>
+        <input class="search" id="search" type="search" placeholder="Buscar nombre, teléfono o código (todas las fechas)">
+      </div>
+      <div id="list"></div>
+    </section>
+
+    <aside>
+      <section class="panel" style="margin-bottom:16px">
+        <h2>Próximos días con reservas</h2>
+        <div id="next7"></div>
+      </section>
+      <section class="panel" style="margin-bottom:16px">
+        <h2>Ocupación por horario <small style="font-weight:500;color:var(--muted);font-size:.75rem">personas / capacidad</small></h2>
+        <div id="occ"></div>
+      </section>
+      <section class="panel">
+        <h2>Horarios bloqueados <button class="btn ghost" type="button" id="btnBlock" style="padding:6px 10px;font-size:.8rem">+ Bloquear</button></h2>
+        <div id="blocks"></div>
+        <p style="font-size:.78rem;color:var(--muted);margin-top:8px">Los horarios bloqueados no aparecen en la página para reservar (por ejemplo, un evento privado).</p>
+      </section>
+    </aside>
+  </div>
+</main>
+</div>
+
+<!-- ===== Modal: nueva / editar reserva ===== -->
+<div class="modal" id="mRes" hidden>
+  <form id="fRes">
+    <h3 id="fResTitle">Nueva reserva</h3>
+    <div class="grid2">
+      <div class="f"><label for="xFecha">Fecha</label><input type="date" id="xFecha" required></div>
+      <div class="f"><label for="xHora">Hora</label><input type="time" id="xHora" step="900" required></div>
+      <div class="f"><label for="xPers">Personas</label><input type="number" id="xPers" min="1" max="60" value="2" required></div>
+      <div class="f"><label for="xZona">Sector</label><select id="xZona"><option value="">El que tenga espacio</option><option value="terraza">Terraza</option><option value="salon">Salón</option></select></div>
+    </div>
+    <div class="f"><label for="xNombre">Nombre</label><input id="xNombre" required maxlength="80"></div>
+    <div class="grid2">
+      <div class="f"><label for="xTel">Teléfono</label><input id="xTel" type="tel" required maxlength="20"></div>
+      <div class="f"><label for="xMail">Correo (opcional)</label><input id="xMail" type="email" maxlength="100"></div>
+      <div class="f"><label for="xOcc">Ocasión</label><select id="xOcc"><option value="">—</option><option>Cumpleaños</option><option>Aniversario</option><option>Negocios</option><option>Cita</option><option>Despedida</option></select></div>
+      <div class="f"><label for="xOrigen">¿Cómo reservó?</label><select id="xOrigen"><option value="telefono">Teléfono</option><option value="whatsapp">WhatsApp</option><option value="presencial">En el local</option><option value="instagram">Instagram</option><option value="web">Página web</option></select></div>
+    </div>
+    <div class="f"><label for="xNotas">Notas internas</label><textarea id="xNotas" rows="2" maxlength="300"></textarea></div>
+    <p class="err" id="fResErr"></p>
+    <div class="mbtns"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn" id="fResGo">Guardar</button></div>
+  </form>
+</div>
+
+<!-- ===== Modal: bloquear ===== -->
+<div class="modal" id="mBlk" hidden>
+  <form id="fBlk">
+    <h3>Bloquear horario</h3>
+    <div class="grid2">
+      <div class="f"><label for="bFecha">Fecha</label><input type="date" id="bFecha" required></div>
+      <div class="f"><label for="bZona">Sector</label><select id="bZona"><option value="">Todo el local</option><option value="terraza">Solo terraza</option><option value="salon">Solo salón</option></select></div>
+      <div class="f"><label for="bDesde">Desde</label><input type="time" id="bDesde" value="12:00" step="1800" required></div>
+      <div class="f"><label for="bHasta">Hasta</label><input type="time" id="bHasta" value="19:30" step="1800" required></div>
+    </div>
+    <div class="f"><label for="bMotivo">Motivo</label><input id="bMotivo" placeholder="Ej: evento privado, mantención…" maxlength="100"></div>
+    <p class="err" id="fBlkErr"></p>
+    <div class="mbtns"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn">Bloquear</button></div>
+  </form>
+</div>
+
+<div id="printSheet"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../reservas-api.js"></script>
+<script>
+"use strict";
+const API = window.AperoReservas;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ESTADOS = { confirmada: "Confirmada", sentada: "Sentada", finalizada: "Finalizada", no_show: "No llegó", cancelada: "Cancelada" };
+const ZONAS = { terraza: "Terraza", salon: "Salón" };
+const ORIGEN = { web: "🌐 Web", "web antigua": "🗂️ Web (sistema antiguo)", telefono: "📞 Teléfono", whatsapp: "💬 WhatsApp", presencial: "🚶 En el local", instagram: "📷 Instagram" };
+const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+let PIN = "", FECHA = API.ahoraChile().iso, DATA = null, FILTRO = "todas", BUSQ = "", editando = null, ultimoTotal = null, timer = null;
+try { PIN = localStorage.getItem("apero_pin") || sessionStorage.getItem("apero_pin") || ""; } catch (e) {}
+function olvidarPin() { try { localStorage.removeItem("apero_pin"); sessionStorage.removeItem("apero_pin"); } catch (e) {} }
+
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3500); }
+function fechaLarga(iso) { return new Date(iso + "T12:00:00").toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+function wsp(tel) { let d = String(tel).replace(/\D/g, ""); if (d.length === 9 && d[0] === "9") d = "56" + d; return "https://wa.me/" + d; }
+
+/* ---------- Ingreso ---------- */
+$("#loginDemo").hidden = !API.esDemo;
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const p = $("#pin").value.trim(); if (!p) return;
+  $("#loginErr").textContent = "Verificando…";
+  const r = await API.login(p);
+  if (r && r.ok) { PIN = p; try { ($("#remember").checked ? localStorage : sessionStorage).setItem("apero_pin", p); } catch (e) {} entrar(); }
+  else $("#loginErr").textContent = r && r.error === "conexion" ? "Sin conexión con Google. Intenta de nuevo." : r && r.error === "bloqueado" ? "Demasiados intentos. Espera 15 minutos." : "PIN incorrecto.";
+});
+$("#btnOut").onclick = () => { PIN = ""; olvidarPin(); clearInterval(timer); location.reload(); };
+function entrar() { $("#login").hidden = true; $("#app").hidden = false; $("#date").value = FECHA; cargar(); clearInterval(timer); timer = setInterval(() => { if (document.visibilityState === "visible") cargar(true); }, 30000); }
+
+/* ---------- Carga ---------- */
+async function cargar(silencioso) {
+  if (BUSQ) return buscar();
+  const f = FECHA, r = await API.libro(f, PIN);
+  if (f !== FECHA) return;
+  if (!r || !r.ok) {
+    if (r && r.error === "pin") { toast("Tu sesión expiró. Ingresa de nuevo."); $("#btnOut").click(); return; }
+    $("#live").innerHTML = "<i style='background:#ef4444'></i> Sin conexión"; return;
+  }
+  $("#live").innerHTML = "<i></i> En vivo · " + new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  const activas = r.reservas.filter(x => x.estado !== "cancelada").length;
+  if (silencioso && ultimoTotal !== null && activas > ultimoTotal) toast("🔔 Nueva reserva recibida");
+  if (silencioso && DATA) avisosClientes(DATA.reservas, r.reservas);
+  ultimoTotal = activas; DATA = r; render();
+}
+function render() {
+  const d = DATA, rs = d.reservas.slice().sort((a, b) => a.hora.localeCompare(b.hora) || a.nombre.localeCompare(b.nombre));
+  $("#dayTitle").textContent = fechaLarga(FECHA) + (FECHA === API.ahoraChile().iso ? " · hoy" : "");
+  const h = d.config.horario[API.diaSemana(FECHA)];
+  $("#dayHours").textContent = h ? `Abierto ${h[0]}–${h[1]} · reservas hasta ${d.config.ultima}` : "";
+  // KPIs
+  const act = rs.filter(r => r.estado !== "cancelada");
+  const sum = arr => arr.reduce((s, r) => s + Number(r.personas), 0);
+  const by = st => rs.filter(r => r.estado === st);
+  $("#kpis").innerHTML = [
+    [act.length, "Reservas"], [sum(act), "Personas"], [sum(by("confirmada")), "Por llegar"],
+    [sum(by("sentada")), "Sentadas"], [by("no_show").length, "No llegaron"], [by("cancelada").length, "Canceladas"]
+  ].map(([n, l]) => `<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join("");
+  // Filtros
+  const cuenta = { todas: rs.length, confirmada: by("confirmada").length, sentada: by("sentada").length, no_show: by("no_show").length, cancelada: by("cancelada").length };
+  $("#filters").innerHTML = [["todas", "Todas"], ["confirmada", "Por llegar"], ["sentada", "Sentadas"], ["no_show", "No llegaron"], ["cancelada", "Canceladas"]]
+    .map(([k, l]) => `<button type="button" data-f="${k}" class="${FILTRO === k ? "on" : ""}">${l}<em>${cuenta[k]}</em></button>`).join("");
+  pintarLista(FILTRO === "todas" ? rs : rs.filter(r => r.estado === FILTRO), true);
+  // Ocupación
+  const cap = d.config.capacidad;
+  $("#occ").innerHTML = `<div class="occ-row head"><span></span><span>Terraza (${cap.terraza})</span><span>Salón (${cap.salon})</span></div>` +
+    (d.slots.length ? d.slots.map(s => `<div class="occ-row"><b>${s.hora}</b>${["terraza", "salon"].map(z => {
+      const usados = cap[z] - s[z], pct = Math.round(usados / cap[z] * 100), blk = d.bloqueos.some(b => (!b.zona || b.zona === z) && API.toMin(s.hora) >= API.toMin(b.desde) && API.toMin(s.hora) < API.toMin(b.hasta));
+      return blk ? `<div class="bar blk" title="Bloqueado"><span>bloq.</span></div>` : `<div class="bar ${pct >= 100 ? "full" : pct >= 70 ? "mid" : ""}"><i style="width:${Math.min(100, pct)}%"></i><span>${usados}</span></div>`;
+    }).join("")}</div>`).join("") : `<p class="empty" style="padding:10px">Sin reservas web este día.</p>`);
+  // Próximos días
+  const px = d.proximos;
+  if (!px) $("#next7").innerHTML = `<p style="font-size:.82rem;color:var(--muted)">Actualiza el script de Google para ver este resumen.</p>`;
+  else {
+    const dias = Object.keys(px).sort();
+    $("#next7").innerHTML = dias.length ? dias.slice(0, 10).map(f => `<button type="button" class="nd ${f === FECHA ? "on" : ""}" data-go="${f}"><b>${f === API.ahoraChile().iso ? "Hoy" : new Date(f + "T12:00:00").toLocaleDateString("es-CL", { weekday: "short", day: "numeric", month: "short" })}</b><span>${px[f].reservas} res. · ${px[f].personas} pers.</span></button>`).join("")
+      : `<p style="font-size:.85rem;color:var(--muted)">No hay reservas en los próximos 30 días.</p>`;
+  }
+  // Bloqueos
+  if (VISTA === "plano") plano();
+  $("#blocks").innerHTML = d.bloqueos.length ? d.bloqueos.map(b => `<div class="blk-item"><span><b>${esc(b.desde)}–${esc(b.hasta)}</b> · ${b.zona ? ZONAS[b.zona] : "Todo el local"}${b.motivo ? ` · ${esc(b.motivo)}` : ""}</span><button type="button" data-unblk="${esc(b.id)}" title="Quitar bloqueo">✕</button></div>`).join("")
+    : `<p style="font-size:.85rem;color:var(--muted)">No hay bloqueos este día.</p>`;
+}
+function pintarLista(rs, agrupar) {
+  if (!rs.length) { $("#list").innerHTML = `<p class="empty">${BUSQ ? "No se encontraron reservas." : "No hay reservas para este día. Revisa <b>Próximos días con reservas</b>."}</p>`; return; }
+  let hora = "", html = "";
+  for (const r of rs) {
+    const grupo = agrupar ? r.hora.slice(0, 2) + ":00" : r.fecha;
+    if (grupo !== hora) { hora = grupo; html += `<div class="hour">${agrupar ? grupo : fechaLarga(grupo)}</div>`; }
+    html += tarjeta(r, !agrupar);
+  }
+  $("#list").innerHTML = html;
+}
+function tarjeta(r, conFecha) {
+  const a = [];
+  if (r.estado === "confirmada") a.push(["sentada", "Sentar", "a-seat"], ["no_show", "No llegó", ""], ["cancelada", "Cancelar", ""]);
+  if (r.estado === "sentada") a.push(["finalizada", "Finalizar", "a-done"], ["confirmada", "Deshacer", ""]);
+  if (["finalizada", "no_show", "cancelada"].includes(r.estado)) a.push(["confirmada", "Reactivar", ""]);
+  return `<div class="res ${r.estado}">
+    <div class="hr">${esc(r.hora)}<small>${r.personas} pax</small>${conFecha ? `<small>${esc(r.fecha.slice(8))}/${esc(r.fecha.slice(5, 7))}</small>` : ""}</div>
+    <div class="who"><b>${esc(r.nombre)}</b><span class="tag st ${r.estado}">${ESTADOS[r.estado] || esc(r.estado)}</span>${marcaCliente(r)}${r.personas >= 8 ? `<span class="tag big">Grupo</span>` : ""}${r.ocasion ? `<span class="tag">🎉 ${esc(r.ocasion)}</span>` : ""}
+      <div class="meta"><span>${ZONAS[r.zona] || "—"}</span>${r.mesas ? `<span class="mesa-tag">🪑 Mesa ${esc(String(r.mesas).split(",").join(" + "))}</span>` : ["confirmada", "sentada"].includes(r.estado) && "mesas" in r ? `<span class="mesa-tag sin">⚠️ Sin mesa</span>` : ""}<a href="tel:${esc(r.telefono)}">📞 ${esc(r.telefono)}</a><a href="${wsp(r.telefono)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <span>${ORIGEN[r.origen] || esc(r.origen)}</span>${r.idioma && r.idioma !== "es" ? `<span>🌎 ${esc(r.idioma.toUpperCase())}</span>` : ""}<span>${esc(r.codigo)}</span></div>
+      ${r.notas ? `<div class="notes">📝 ${esc(r.notas)}</div>` : ""}</div>
+    <div class="acts">${a.map(([st, l, c]) => `<button type="button" class="${c}" data-st="${st}" data-c="${esc(r.codigo)}">${l}</button>`).join("")}${r.email && r.estado === "confirmada" && !r.cliente_confirmo ? `<button type="button" data-reenv="${esc(r.codigo)}" title="Volver a enviar el correo de confirmación">✉️</button>` : ""}<button type="button" data-edit="${esc(r.codigo)}" title="Editar">✏️</button></div>
+  </div>`;
+}
+
+/* ---------- Confirmación del cliente por correo ---------- */
+function marcaCliente(r) {
+  if (r.cliente_confirmo) return `<span class="tag cli-ok" title="Confirmó el ${esc(String(r.cliente_confirmo).replace("T", " ").slice(0, 16))}">✅ Confirmó</span>`;
+  if (r.aviso_enviado && r.estado === "confirmada") return `<span class="tag cli-esp" title="Correo enviado el ${esc(String(r.aviso_enviado).replace("T", " ").slice(0, 16))}">✉️ Esperando confirmación</span>`;
+  return "";
+}
+async function reenviar(cod, b) {
+  if (!confirm("¿Volver a enviar al cliente el correo para que confirme su reserva?")) return;
+  if (b) b.disabled = true;
+  const r = await API.reenviar(cod, PIN);
+  if (b) b.disabled = false;
+  if (r && r.ok) { toast("✉️ Correo enviado a " + r.reserva.email); cargar(); }
+  else toast(r && r.error === "accion" ? "Falta actualizar el script de Google." : r && r.error === "sin_correo" ? "Esta reserva no tiene correo." : "No se pudo enviar el correo.");
+}
+/** Avisa en pantalla cuando un cliente confirma o cancela desde el correo */
+function avisosClientes(antes, ahora) {
+  const prev = {}; antes.forEach(r => prev[r.codigo] = r);
+  ahora.forEach(r => { const p = prev[r.codigo]; if (!p) return;
+    if (r.cliente_confirmo && !p.cliente_confirmo) toast(`✅ ${r.nombre} confirmó su reserva de las ${r.hora}`);
+    else if (r.estado === "cancelada" && p.estado !== "cancelada") toast(`❌ ${r.nombre} canceló su reserva de las ${r.hora}`);
+  });
+}
+
+/* ---------- Acciones ---------- */
+$("#filters").onclick = e => { const b = e.target.closest("button"); if (!b) return; FILTRO = b.dataset.f; render(); };
+$("#list").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.edit) return abrirEditar(b.dataset.edit);
+  if (b.dataset.reenv) return reenviar(b.dataset.reenv, b);
+  if (b.dataset.st) cambiarEstado(b.dataset.c, b.dataset.st, b);
+};
+async function cambiarEstado(cod, st, b) {
+  if (st === "cancelada" && !confirm("¿Cancelar esta reserva? El horario queda libre en la página.")) return;
+  if (b) b.disabled = true;
+  const r = await API.estado(cod, st, PIN);
+  if (r && r.ok) { toast(`${r.reserva.nombre}: ${ESTADOS[st]}`); cargar(); } else { toast("No se pudo actualizar. Revisa la conexión."); if (b) b.disabled = false; }
+}
+$("#blocks").onclick = async e => {
+  const b = e.target.closest("[data-unblk]"); if (!b || !confirm("¿Quitar este bloqueo?")) return;
+  const r = await API.desbloquear(b.dataset.unblk, PIN); if (r && r.ok) { toast("Bloqueo eliminado"); cargar(); } else toast("No se pudo eliminar.");
+};
+function irA(iso) { FECHA = iso; $("#date").value = iso; BUSQ = ""; $("#search").value = ""; ultimoTotal = null; PL.hora = null; PL.sel = null; PL.mesaSel = null; PL.asig = null; cargar(); }
+$("#prev").onclick = () => irA(API.sumarDias(FECHA, -1));
+$("#next").onclick = () => irA(API.sumarDias(FECHA, 1));
+$("#today").onclick = () => irA(API.ahoraChile().iso);
+$("#date").onchange = e => { if (e.target.value) irA(e.target.value); };
+$("#btnPrint").onclick = () => { if (!DATA) return; hojaImpresion(); window.print(); };
+/** Lista para imprimir: una línea por reserva (sin canceladas ni no-show) */
+function hojaImpresion() {
+  const rs = DATA.reservas.filter(r => ["confirmada", "sentada", "finalizada"].includes(r.estado))
+    .sort((a, b) => a.hora.localeCompare(b.hora) || a.nombre.localeCompare(b.nombre));
+  const pers = rs.reduce((s, r) => s + Number(r.personas), 0);
+  const zona = z => rs.filter(r => r.zona === z).reduce((s, r) => s + Number(r.personas), 0);
+  const coment = r => [r.ocasion ? "🎉 " + r.ocasion : "", r.notas].filter(Boolean).join(" · ");
+  $("#printSheet").innerHTML = `<h1>Reservas · ${esc(fechaLarga(FECHA))}</h1>
+    <div class="sub">Apero Restobar · ${rs.length} reservas · ${pers} personas (Terraza ${zona("terraza")} · Salón ${zona("salon")}) · impreso ${new Date().toLocaleString("es-CL", { hour12: false, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</div>
+    <table><thead><tr><th>Hora</th><th>Nombre completo</th><th>Sector</th><th>Pers.</th><th>Celular</th><th>Comentario</th><th>✓</th></tr></thead><tbody>
+    ${rs.length ? rs.map(r => `<tr class="${r.estado}"><td class="n">${esc(r.hora)}</td><td class="nom">${esc(r.nombre)}</td><td>${ZONAS[r.zona] || "—"}${r.mesas ? " · M" + esc(String(r.mesas).split(",").join("+")) : ""}</td><td class="n">${r.personas}</td><td class="tel">${esc(r.telefono)}</td><td>${esc(coment(r))}</td><td class="chk"></td></tr>`).join("")
+      : `<tr><td colspan="7" style="text-align:center;padding:14px">Sin reservas este día.</td></tr>`}
+    </tbody></table>`;
+}
+addEventListener("beforeprint", () => { if (DATA) hojaImpresion(); }); // también con Ctrl+P
+$("#next7").onclick = e => { const b = e.target.closest("[data-go]"); if (b) irA(b.dataset.go); };
+
+let tBusq;
+$("#search").oninput = e => { clearTimeout(tBusq); tBusq = setTimeout(() => { BUSQ = e.target.value.trim(); BUSQ.length >= 2 ? buscar() : (BUSQ = "", cargar()); }, 350); };
+async function buscar() {
+  const r = await API.buscar(BUSQ, PIN);
+  if (r && r.ok) pintarLista(r.reservas, false);
+}
+
+/* ---------- Modales ---------- */
+function abrir(id) { $(id).hidden = false; const f = $(id).querySelector("input"); if (f) setTimeout(() => f.focus(), 50); }
+document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-close]")) m.hidden = true; }));
+addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".modal").forEach(m => m.hidden = true); });
+
+$("#btnNew").onclick = () => {
+  editando = null; $("#fRes").reset(); $("#fResTitle").textContent = "Nueva reserva"; $("#fResErr").textContent = "";
+  $("#xFecha").value = FECHA; $("#xHora").value = "13:00"; $("#xPers").value = 2; abrir("#mRes");
+};
+function abrirEditar(cod) {
+  const r = (DATA && DATA.reservas.find(x => x.codigo === cod)); if (!r) { toast("Abre el día de la reserva para editarla."); return; }
+  editando = r; $("#fResTitle").textContent = "Editar reserva " + r.codigo; $("#fResErr").textContent = "";
+  $("#xFecha").value = r.fecha; $("#xHora").value = r.hora; $("#xPers").value = r.personas; $("#xZona").value = r.zona || "";
+  $("#xNombre").value = r.nombre; $("#xTel").value = r.telefono; $("#xMail").value = r.email || ""; $("#xOcc").value = r.ocasion || "";
+  $("#xOrigen").value = r.origen || "telefono"; $("#xNotas").value = r.notas || ""; abrir("#mRes");
+}
+$("#fRes").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = { fecha: $("#xFecha").value, hora: $("#xHora").value, personas: +$("#xPers").value, zona: $("#xZona").value, nombre: $("#xNombre").value.trim(),
+    telefono: $("#xTel").value.trim(), email: $("#xMail").value.trim(), ocasion: $("#xOcc").value, origen: $("#xOrigen").value, notas: $("#xNotas").value.trim(), idioma: "es" };
+  const go = $("#fResGo"); go.disabled = true;
+  let r;
+  if (editando) { const { origen, idioma, ...cambios } = d; if (!cambios.zona) cambios.zona = editando.zona; r = await API.editar(editando.codigo, cambios, PIN); }
+  else {
+    r = await API.crear(d, PIN, false);
+    if (r && !r.ok && r.error === "lleno" && confirm("No hay capacidad (o el horario está fuera de reservas/bloqueado). ¿Guardar igual?")) r = await API.crear(d, PIN, true);
+  }
+  go.disabled = false;
+  if (r && r.ok) { $("#mRes").hidden = true; toast(editando ? "Reserva actualizada" : `Reserva creada · ${r.reserva.codigo}`); if (d.fecha !== FECHA) irA(d.fecha); else cargar(); }
+  else $("#fResErr").textContent = { nombre: "Falta el nombre.", telefono: "Revisa el teléfono.", email: "Revisa el correo.", personas: "Revisa la cantidad de personas.", fecha: "Revisa fecha y hora.", lleno: "Sin capacidad.", conexion: "Sin conexión." }[r && r.error] || "No se pudo guardar.";
+});
+$("#btnBlock").onclick = () => { $("#fBlk").reset(); $("#bFecha").value = FECHA; $("#fBlkErr").textContent = ""; abrir("#mBlk"); };
+$("#fBlk").addEventListener("submit", async e => {
+  e.preventDefault();
+  const b = { fecha: $("#bFecha").value, desde: $("#bDesde").value, hasta: $("#bHasta").value, zona: $("#bZona").value, motivo: $("#bMotivo").value.trim() };
+  if (b.hasta <= b.desde) { $("#fBlkErr").textContent = "La hora 'hasta' debe ser mayor que 'desde'."; return; }
+  const r = await API.bloquear(b, PIN);
+  if (r && r.ok) { $("#mBlk").hidden = true; toast("Horario bloqueado"); cargar(); } else $("#fBlkErr").textContent = "No se pudo bloquear.";
+});
+
+/* =====================================================================
+   PLANO DE MESAS
+   - Cada reserva trae sus mesas ("27" o "27,26,24"), asignadas solas al entrar.
+   - Se ve qué mesa está ocupada a la hora elegida, y se puede cambiar a mano.
+   - "Editar plano": mover mesas, cambiar número/capacidad, agregar o quitar.
+   ===================================================================== */
+let VISTA = "lista";
+try { VISTA = localStorage.getItem("apero_vista") === "plano" ? "plano" : "lista"; } catch (e) {}
+const PL = { zona: "salon", hora: null, sel: null, mesaSel: null, asig: null, edit: null, escala: 1, drag: null };
+const ACT = ["confirmada", "sentada"];
+const idsDe = r => r && r.mesas ? String(r.mesas).split(",").map(s => s.trim()).filter(Boolean) : [];
+const nombreCorto = n => { const p = String(n || "").trim().split(/\s+/); return p.length > 1 ? p[0] + " " + p[1][0] + "." : p[0] || ""; };
+const hhmm = m => API.toHora(m);
+
+function setVista(v) {
+  VISTA = v; try { localStorage.setItem("apero_vista", v); } catch (e) {}
+  document.querySelectorAll("#vista button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("#vPlano").hidden = v !== "plano"; $("#vLista").hidden = v === "plano";
+  if (v === "plano" && DATA) plano();
+}
+$("#vista").onclick = e => { const b = e.target.closest("button"); if (b) setVista(b.dataset.v); };
+
+function plHora() { // minutos del día, o "todo"
+  if (PL.hora !== null) return PL.hora;
+  if (FECHA === API.ahoraChile().iso) { const m = API.ahoraChile().min; return m - m % 15; }
+  return "todo";
+}
+function plOpciones() {
+  const s = new Set(DATA.slots.map(x => API.toMin(x.hora)));
+  DATA.reservas.forEach(r => s.add(API.toMin(r.hora)));
+  const t = plHora(); if (t !== "todo") s.add(t);
+  return ["todo", ...[...s].sort((a, b) => a - b)];
+}
+function estadoMesa(id, T) {
+  const dur = DATA.config.duracion;
+  const rs = DATA.reservas.filter(r => ACT.includes(r.estado) && idsDe(r).includes(id)).sort((a, b) => a.hora.localeCompare(b.hora));
+  if (T === "todo") return { ocup: rs.slice(0, 1), prox: rs.slice(1), todas: rs };
+  const ocup = rs.filter(r => { const m = API.toMin(r.hora); return m <= T && (T < m + dur || r.estado === "sentada"); });
+  return { ocup, prox: rs.filter(r => API.toMin(r.hora) > T), todas: rs };
+}
+
+function plano() {
+  if (!DATA || VISTA !== "plano" || PL.drag) return;
+  const sinPlano = !DATA.mesas;
+  const mesasTodas = PL.edit || DATA.mesas || [], T = plHora();
+  const act = DATA.reservas.filter(r => ACT.includes(r.estado));
+  // Pestañas
+  $("#plTabs").innerHTML = ["salon", "terraza"].map(z => { const rs = act.filter(r => r.zona === z);
+    return `<button type="button" data-z="${z}" class="${PL.zona === z ? "on" : ""}">${ZONAS[z]}<em>${rs.length} res · ${rs.reduce((s, r) => s + Number(r.personas), 0)} pers</em></button>`; }).join("");
+  // Horario
+  const ops = plOpciones();
+  $("#plHora").innerHTML = ops.map(o => `<option value="${o}" ${String(o) === String(T) ? "selected" : ""}>${o === "todo" ? "Todo el día" : hhmm(o) + (FECHA === API.ahoraChile().iso && PL.hora === null && o === T ? " · ahora" : "")}</option>`).join("");
+  $("#plHora").disabled = !!PL.edit;
+  // Aviso superior
+  const hint = $("#plHint");
+  if (sinPlano) { hint.hidden = false; hint.innerHTML = "<b>⚠️ Falta actualizar el script de Google para ver el plano de mesas (pega el nuevo Codigo.gs y crea una nueva versión de la implementación).</b>"; }
+  else if (PL.edit) { hint.hidden = false; hint.innerHTML = `<b>✏️ Editando el plano de ${ZONAS[PL.zona]}: arrastra las mesas para moverlas y tócalas para cambiar número o capacidad.</b>
+      <button class="btn ghost sm" type="button" data-pl="agregar">+ Agregar mesa</button><button class="btn ghost sm" type="button" data-pl="cancelarEd">Cancelar</button><button class="btn sm" type="button" data-pl="guardarEd">Guardar plano</button>`; }
+  else if (PL.asig) { const r = DATA.reservas.find(x => x.codigo === PL.sel);
+    hint.hidden = false; hint.innerHTML = `<b>🪑 Toca las mesas para ${esc(r ? r.nombre : "la reserva")} (${r ? r.personas : "?"} pers.). Puedes elegir varias para juntarlas.</b>`; }
+  else hint.hidden = true;
+  $("#plEdit").hidden = sinPlano || !!PL.edit;
+  // Lista lateral
+  const sinMesa = act.filter(r => !idsDe(r).length), deZona = act.filter(r => r.zona === PL.zona && idsDe(r).length).sort((a, b) => a.hora.localeCompare(b.hora));
+  const item = r => { const ids = idsDe(r);
+    return `<div class="pr ${PL.sel === r.codigo ? "on" : ""}" data-c="${esc(r.codigo)}"><span class="h">${esc(r.hora)}</span>
+      <div><b>${esc(r.nombre)}</b><small>${r.personas} pers. · ${ESTADOS[r.estado]}${r.cliente_confirmo ? " · ✅ confirmó" : r.aviso_enviado && r.estado === "confirmada" ? " · ✉️ sin confirmar" : ""}${r.zona !== PL.zona ? " · " + ZONAS[r.zona] : ""}</small></div>
+      <span class="ms ${ids.length ? (r.estado === "sentada" ? "sent" : "") : "sin"}">${ids.length ? "M " + esc(ids.join("+")) : "Sin mesa"}</span></div>`; };
+  $("#plSide").innerHTML = (sinMesa.length && !sinPlano ? `<div class="ph warn">⚠️ Sin mesa asignada (${sinMesa.length})</div>` + sinMesa.map(item).join("") : "") +
+    `<div class="ph">${ZONAS[PL.zona]} · reservas del día</div>` + (deZona.length ? deZona.map(item).join("") : `<p class="empty" style="padding:14px">No hay reservas con mesa en ${ZONAS[PL.zona].toLowerCase()} este día.</p>`);
+  // Plano
+  const mesas = mesasTodas.filter(t => t.zona === PL.zona), OX = 12, OY = 28;
+  const W = Math.max(520, ...mesas.map(t => t.x + t.w)) + OX + 20, H = Math.max(380, ...mesas.map(t => t.y + t.h)) + OY + 30;
+  const stage = $("#plStage"), cv = $("#plCanvas");
+  const altoLibre = Math.max(320, innerHeight - 230); // que el plano completo quepa en la pantalla
+  PL.escala = Math.max(.45, Math.min(1.4, (stage.clientWidth - 28) / W, innerWidth > 900 ? (altoLibre - 28) / H : 9));
+  cv.style.width = W + "px"; cv.style.height = H + "px"; cv.style.transform = `scale(${PL.escala})`; stage.style.height = (H * PL.escala + 28) + "px";
+  cv.classList.toggle("editando", !!PL.edit);
+  cv.innerHTML = mesas.map(t => {
+    let cls = "mesa", body = `<span class="cap">${t.min}-${t.max}</span>`, prox = "";
+    if (!PL.edit) {
+      const e = estadoMesa(t.id, T);
+      if (e.ocup.length) { const r = e.ocup[0];
+        cls += e.ocup.length > 1 ? " m-choque" : r.estado === "sentada" ? " m-sent" : " m-res";
+        body = `<div class="oc"><b>${esc(r.hora)}</b><span>${esc(nombreCorto(r.nombre))}</span><small>👤 ${r.personas}${e.ocup.length > 1 ? " · +" + (e.ocup.length - 1) : ""}</small></div>`; }
+      if (e.prox.length && !e.ocup.length) { cls += " tiene-prox"; body = `<div class="libre"><span class="cap">${t.min}-${t.max}</span><span class="prox">⏰ ${esc(e.prox[0].hora)}${e.prox.length > 1 ? " +" + (e.prox.length - 1) : ""}</span></div>`; }
+      if (PL.sel && e.todas.some(r => r.codigo === PL.sel) && !PL.asig) cls += " marcada";
+      if (PL.mesaSel === t.id) cls += " marcada";
+    } else if (PL.mesaSel === t.id) cls += " elegida";
+    if (PL.asig && PL.asig.has(t.id)) cls += " elegida";
+    return `<div class="${cls}" data-id="${esc(t.id)}" style="left:${t.x + OX}px;top:${t.y + OY}px;width:${t.w}px;height:${t.h}px"><span class="num">${esc(t.id)}</span>${body}${prox}</div>`;
+  }).join("") || `<p style="color:#aaa;padding:20px">No hay mesas en este sector. Usa “Editar plano” para agregarlas.</p>`;
+  panelSel();
+}
+
+/* Panel inferior: reserva elegida, mesa elegida o edición de una mesa */
+function panelSel() {
+  const box = $("#plSel");
+  if (PL.edit) {
+    const t = PL.edit.find(x => x.id === PL.mesaSel);
+    if (!t) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = `<div class="info"><b>Mesa ${esc(t.id)}</b><small>Cambia los datos y luego “Guardar plano”.</small></div>
+      <label class="f">Número<input data-ed="id" value="${esc(t.id)}" maxlength="10"></label>
+      <label class="f">Mín. pers.<input data-ed="min" type="number" min="1" max="60" value="${t.min}"></label>
+      <label class="f">Máx. pers.<input data-ed="max" type="number" min="1" max="60" value="${t.max}"></label>
+      <label class="f">Tamaño<select data-ed="tam"><option value="56x56" ${t.w === 56 && t.h === 56 ? "selected" : ""}>Cuadrada</option><option value="90x56" ${t.w === 90 && t.h === 56 ? "selected" : ""}>Rectangular</option><option value="90x60" ${t.w === 90 && t.h === 60 ? "selected" : ""}>Grande</option><option value="120x60" ${t.w === 120 ? "selected" : ""}>Larga</option><option value="56x90" ${t.w === 56 && t.h === 90 ? "selected" : ""}>Vertical</option></select></label>
+      <label class="f">Sector<select data-ed="zona"><option value="salon" ${t.zona === "salon" ? "selected" : ""}>Salón</option><option value="terraza" ${t.zona === "terraza" ? "selected" : ""}>Terraza</option></select></label>
+      <div class="acts"><button type="button" data-pl="borrar">🗑️ Quitar mesa</button><button type="button" class="a-mesa" data-pl="listo">Listo</button></div>`;
+    return;
+  }
+  if (PL.asig) {
+    const r = DATA.reservas.find(x => x.codigo === PL.sel), ids = [...PL.asig];
+    const cap = ids.reduce((s, id) => { const t = (DATA.mesas || []).find(x => x.id === id); return s + (t ? t.max : 0); }, 0);
+    box.hidden = false;
+    box.innerHTML = `<div class="info"><b>${ids.length ? "Mesa " + esc(ids.join(" + ")) : "Ninguna mesa elegida"}</b><small>Capacidad ${cap} · la reserva es de ${r ? r.personas : "?"} personas${r && cap && cap < r.personas ? " ⚠️ no alcanza" : ""}</small></div>
+      <div class="acts"><button type="button" data-pl="cancelarAsig">Cancelar</button><button type="button" class="a-mesa" data-pl="guardarAsig">Guardar mesa</button></div>`;
+    return;
+  }
+  const r = PL.sel && DATA.reservas.find(x => x.codigo === PL.sel);
+  if (r) {
+    const a = [];
+    if (r.estado === "confirmada") a.push(["sentada", "Sentar", "a-seat"], ["no_show", "No llegó", ""], ["cancelada", "Cancelar", ""]);
+    if (r.estado === "sentada") a.push(["finalizada", "Liberar mesa", "a-done"], ["confirmada", "Deshacer", ""]);
+    if (["finalizada", "no_show", "cancelada"].includes(r.estado)) a.push(["confirmada", "Reactivar", ""]);
+    box.hidden = false;
+    box.innerHTML = `<div class="info"><b>${esc(r.nombre)} · ${esc(r.hora)} · ${r.personas} pers.</b>
+      <small>${ZONAS[r.zona] || ""} · ${idsDe(r).length ? "Mesa " + esc(idsDe(r).join(" + ")) : "⚠️ Sin mesa"} · ${ESTADOS[r.estado]}${r.cliente_confirmo ? " · ✅ El cliente confirmó" : r.aviso_enviado && r.estado === "confirmada" ? " · ✉️ Esperando que confirme" : ""} · 📞 ${esc(r.telefono)}${r.ocasion ? " · 🎉 " + esc(r.ocasion) : ""}${r.notas ? " · 📝 " + esc(r.notas) : ""}</small></div>
+      <div class="acts"><button type="button" class="a-mesa" data-pl="mesa">🪑 ${idsDe(r).length ? "Cambiar mesa" : "Asignar mesa"}</button>
+      ${a.map(([st, l, c]) => `<button type="button" class="${c}" data-st="${st}" data-c="${esc(r.codigo)}">${l}</button>`).join("")}
+      ${r.email && r.estado === "confirmada" && !r.cliente_confirmo ? `<button type="button" data-reenv="${esc(r.codigo)}" title="Reenviar correo de confirmación">✉️ Reenviar</button>` : ""}<button type="button" data-edit="${esc(r.codigo)}" title="Editar">✏️</button><button type="button" data-pl="cerrar" title="Cerrar">✕</button></div>`;
+    return;
+  }
+  const t = PL.mesaSel && (DATA.mesas || []).find(x => x.id === PL.mesaSel);
+  if (t) {
+    const e = estadoMesa(t.id, "todo");
+    box.hidden = false;
+    box.innerHTML = `<div class="info"><b>Mesa ${esc(t.id)} · ${ZONAS[t.zona]} · ${t.min}–${t.max} personas</b>
+      <small>${e.todas.length ? "Reservas hoy: " + e.todas.map(r => esc(r.hora) + " " + esc(nombreCorto(r.nombre))).join(" · ") : "Sin reservas este día."}</small></div>
+      <div class="acts"><button type="button" data-pl="cerrar">✕</button></div>`;
+    return;
+  }
+  box.hidden = true;
+}
+
+/* ---------- Interacción ---------- */
+$("#plTabs").onclick = e => { const b = e.target.closest("[data-z]"); if (!b) return; PL.zona = b.dataset.z; if (!PL.edit) PL.mesaSel = null; plano(); };
+$("#plHora").onchange = e => { PL.hora = e.target.value === "todo" ? "todo" : +e.target.value; plano(); };
+function moverHora(k) { const ops = plOpciones(), i = ops.findIndex(o => String(o) === String(plHora())); const n = ops[Math.max(0, Math.min(ops.length - 1, i + k))]; PL.hora = n; plano(); }
+$("#plPrev").onclick = () => moverHora(-1); $("#plNext").onclick = () => moverHora(1);
+$("#plSide").onclick = e => {
+  const it = e.target.closest("[data-c]"); if (!it || PL.edit) return;
+  const r = DATA.reservas.find(x => x.codigo === it.dataset.c); if (!r) return;
+  PL.sel = r.codigo; PL.mesaSel = null; PL.asig = null; if (r.zona) PL.zona = r.zona; PL.hora = API.toMin(r.hora); plano();
+};
+$("#plCanvas").addEventListener("click", e => {
+  const m = e.target.closest(".mesa"); if (!m || PL.edit) return;
+  const id = m.dataset.id;
+  if (PL.asig) { // elegir mesas para la reserva
+    const t = DATA.mesas.find(x => x.id === id), otra = [...PL.asig].some(x => { const o = DATA.mesas.find(y => y.id === x); return o && o.zona !== t.zona; });
+    if (otra) PL.asig.clear();
+    PL.asig.has(id) ? PL.asig.delete(id) : PL.asig.add(id); plano(); return;
+  }
+  const est = estadoMesa(id, plHora());
+  if (est.ocup.length) { PL.sel = est.ocup[0].codigo; PL.mesaSel = null; } else { PL.mesaSel = id; PL.sel = null; }
+  plano();
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("#plSel button, #plHint button"); if (!b) return;
+  if (b.dataset.st) return cambiarEstado(b.dataset.c, b.dataset.st, b);
+  if (b.dataset.edit) return abrirEditar(b.dataset.edit);
+  if (b.dataset.reenv) return reenviar(b.dataset.reenv, b);
+  const acc = b.dataset.pl, r = PL.sel && DATA.reservas.find(x => x.codigo === PL.sel);
+  if (acc === "cerrar") { PL.sel = null; PL.mesaSel = null; plano(); }
+  if (acc === "mesa" && r) { PL.asig = new Set(idsDe(r)); if (r.zona) PL.zona = r.zona; plano(); }
+  if (acc === "cancelarAsig") { PL.asig = null; plano(); }
+  if (acc === "guardarAsig" && r) {
+    const ids = [...PL.asig], cap = ids.reduce((s, id) => s + ((DATA.mesas.find(x => x.id === id) || {}).max || 0), 0);
+    if (ids.length && cap < r.personas && !confirm(`Las mesas elegidas son para ${cap} personas y la reserva es de ${r.personas}. ¿Guardar igual?`)) return;
+    if (!ids.length && !confirm("¿Dejar esta reserva sin mesa?")) return;
+    b.disabled = true;
+    let res = await API.asignar(r.codigo, ids.join(","), PIN, false);
+    if (res && !res.ok && res.error === "ocupada" && confirm(`La mesa ${res.mesas.join(", ")} ya tiene otra reserva a esa hora. ¿Asignarla igual?`)) res = await API.asignar(r.codigo, ids.join(","), PIN, true);
+    b.disabled = false;
+    if (res && res.ok) { toast(`${r.nombre}: ${ids.length ? "mesa " + ids.join(" + ") : "sin mesa"}`); PL.asig = null; cargar(); }
+    else if (res && res.error !== "ocupada") toast(res.error === "accion" ? "Falta actualizar el script de Google." : res.error === "sectores" ? "Elige mesas de un solo sector." : "No se pudo guardar la mesa.");
+  }
+  // Edición del plano
+  if (acc === "agregar") {
+    const usados = PL.edit.map(t => t.id), nums = usados.map(Number).filter(n => !isNaN(n));
+    let n = (nums.length ? Math.max(...nums) : 0) + 1; while (usados.includes(String(n))) n++;
+    PL.edit.push({ id: String(n), zona: PL.zona, min: 1, max: 2, x: 10, y: 10, w: 56, h: 56 }); PL.mesaSel = String(n); plano();
+  }
+  if (acc === "borrar") { const t = PL.edit.find(x => x.id === PL.mesaSel);
+    const usada = DATA.reservas.some(x => ACT.includes(x.estado) && idsDe(x).includes(PL.mesaSel));
+    if (confirm(`¿Quitar la mesa ${PL.mesaSel} del plano?${usada ? " Tiene reservas hoy: quedarán sin esa mesa." : ""}`)) { PL.edit = PL.edit.filter(x => x !== t); PL.mesaSel = null; plano(); } }
+  if (acc === "listo") { PL.mesaSel = null; plano(); }
+  if (acc === "cancelarEd") { PL.edit = null; PL.mesaSel = null; plano(); }
+  if (acc === "guardarEd") {
+    const ids = PL.edit.map(t => String(t.id).trim()), rep = ids.find((id, i) => !id || ids.indexOf(id) !== i);
+    if (rep !== undefined) { toast(rep ? `Hay dos mesas con el número ${rep}.` : "Hay una mesa sin número."); return; }
+    b.disabled = true;
+    const res = await API.guardarMesas(PL.edit, PIN);
+    b.disabled = false;
+    if (res && res.ok) { DATA.mesas = res.mesas; PL.edit = null; PL.mesaSel = null; toast("Plano guardado"); plano(); }
+    else toast(res && res.error === "accion" ? "Falta actualizar el script de Google." : res && res.error === "repetida" ? "Hay dos mesas con el mismo número." : "No se pudo guardar el plano.");
+  }
+});
+$("#plEdit").onclick = () => { PL.edit = JSON.parse(JSON.stringify(DATA.mesas || [])); PL.sel = null; PL.mesaSel = null; PL.asig = null; plano(); };
+$("#plSel").addEventListener("input", e => {
+  const f = e.target.dataset.ed, t = PL.edit && PL.edit.find(x => x.id === PL.mesaSel); if (!f || !t) return;
+  const el = $(`#plCanvas .mesa[data-id="${CSS.escape(t.id)}"]`); // se actualiza la mesa en el plano sin redibujar el panel
+  if (f === "id") { t.id = e.target.value.trim(); PL.mesaSel = t.id; if (el) { el.dataset.id = t.id; el.querySelector(".num").textContent = t.id; } return; }
+  if (f === "min" || f === "max") { t[f] = Math.max(1, Math.min(60, +e.target.value || 1)); if (el) el.querySelector(".cap").textContent = t.min + "-" + t.max; return; }
+  if (f === "tam") { const [w, h] = e.target.value.split("x").map(Number); t.w = w; t.h = h; }
+  if (f === "zona") { t.zona = e.target.value; PL.zona = t.zona; }
+  plano();
+});
+// Arrastrar mesas (modo edición). Funciona con mouse y con el dedo.
+$("#plCanvas").addEventListener("pointerdown", e => {
+  const m = e.target.closest(".mesa"); if (!m || !PL.edit) return;
+  const t = PL.edit.find(x => x.id === m.dataset.id); if (!t) return;
+  e.preventDefault(); m.setPointerCapture(e.pointerId); m.classList.add("arrastrando");
+  PL.drag = { t, m, x0: e.clientX, y0: e.clientY, tx: t.x, ty: t.y, movio: false };
+});
+$("#plCanvas").addEventListener("pointermove", e => {
+  const d = PL.drag; if (!d) return;
+  const dx = (e.clientX - d.x0) / PL.escala, dy = (e.clientY - d.y0) / PL.escala;
+  if (Math.abs(dx) + Math.abs(dy) > 3) d.movio = true;
+  d.t.x = Math.max(0, Math.round((d.tx + dx) / 5) * 5); d.t.y = Math.max(0, Math.round((d.ty + dy) / 5) * 5);
+  d.m.style.left = (d.t.x + 12) + "px"; d.m.style.top = (d.t.y + 28) + "px";
+});
+$("#plCanvas").addEventListener("pointerup", () => {
+  const d = PL.drag; if (!d) return; PL.drag = null;
+  if (!d.movio) PL.mesaSel = d.t.id;
+  plano();
+});
+addEventListener("resize", () => { if (VISTA === "plano" && DATA) plano(); });
+setVista(VISTA);
+
+/* ---------- Inicio ---------- */
+// Si el PIN quedó guardado, entra directo. Si cambiaron el PIN, lo olvida y pide el nuevo.
+if (PIN) { $("#loginErr").textContent = "Entrando…"; API.login(PIN).then(r => { $("#loginErr").textContent = "";
+  if (r && r.ok) entrar(); else if (r && r.error === "conexion") { $("#loginErr").textContent = "Sin conexión. Revisa internet y recarga la página."; } else { PIN = ""; olvidarPin(); } }); }
+</script>
+</body>
+</html>

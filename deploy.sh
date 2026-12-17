@@ -58,6 +58,9 @@ cd "$TMP/x"
 mkdir -p "$WEB/img"
 cp -f index.html reserva.html favicon.png apple-touch-icon.png build.txt "$WEB"/
 cp -f img/* "$WEB/img/"
+# Libro de reservas del personal (elapero.cl/libro/) y el motor que usa
+if [ -d libro ]; then mkdir -p "$WEB/libro"; cp -f libro/* "$WEB/libro/"; fi
+[ -f reservas-api.js ] && cp -f reservas-api.js "$WEB"/
 # .htaccess: se reemplaza solo si es el nuestro (o no existe)
 if [ ! -f "$WEB/.htaccess" ] || grep -q "Options -Indexes" "$WEB/.htaccess"; then cp -f .htaccess "$WEB/"; fi
 # El menú del día viene solo desde el script de Google; se eliminan archivos antiguos que exponían la semana.

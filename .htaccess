@@ -1,7 +1,8 @@
 Options -Indexes
 # Que los navegadores siempre pidan la versión más nueva de la página
 <IfModule mod_headers.c>
-  <FilesMatch "\.(html|txt|json)$">
+  <FilesMatch "\.(html|txt|json|js|webmanifest)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 </IfModule>
+AddType application/manifest+json .webmanifest
