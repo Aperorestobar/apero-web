@@ -220,6 +220,7 @@ nav.main a.today::before{content:"";display:inline-block;width:7px;height:7px;bo
 .promo .deal{font-family:var(--cond);font-size:2.3rem;line-height:1;color:var(--cream)}
 .promo p{margin:0;color:var(--muted);font-size:.9rem}
 .promo-img{width:100%;max-width:220px;height:auto;justify-self:center;margin-top:8px}
+.promo-img.photo{max-width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px}
 @media (max-width:900px){.promo-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:480px){.promo-grid{grid-template-columns:1fr}}
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:4px}
@@ -1211,7 +1212,7 @@ function promos(){
   <div class="promo-grid">
     <div class="promo"><span class="day">${t("pr_mon")}</span><span class="deal">${t("pr_mon_d")}</span><p>${t("pr_mon_p")}</p></div>
     <div class="promo"><span class="day">${t("pr_tue")}</span><span class="deal">${t("pr_tue_d")}</span><p>${t("pr_tue_p")}</p><img class="promo-img" src="img/promo-redbull.webp" alt="Red Bull Sugarfree, Energy Drink y Yellow Edition" width="440" height="378" loading="lazy"></div>
-    <div class="promo"><span class="day">Carpano</span><span class="deal">${fmt(5200)}</span><p><strong>${t("pr_ver")}.</strong> ${t("pr_ver_p")}</p></div>
+    <div class="promo"><span class="day">Carpano</span><span class="deal">${fmt(5200)}</span><p><strong>${t("pr_ver")}.</strong> ${t("pr_ver_p")}</p><img class="promo-img photo" src="img/promo-carpano.webp" alt="Carpano Rosso con copa de vermut, naranja y tónica" width="500" height="500" loading="lazy"></div>
     <div class="promo"><span class="day">${t("pr_dl")}</span><span class="deal">${fmt(3990)}</span><p>${t("pr_dl_p")}</p></div>
   </div>
   <div class="menu-cols">
