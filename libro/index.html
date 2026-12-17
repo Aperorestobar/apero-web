@@ -224,6 +224,13 @@
 
   /* Hoja impresa: una línea por reserva */
   #printSheet{display:none}
+  .menu-imp{position:fixed;z-index:60;width:250px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:8px;display:flex;flex-direction:column;gap:4px}
+  .menu-imp[hidden]{display:none}
+  .menu-imp b{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:4px 8px}
+  .menu-imp button{all:unset;cursor:pointer;padding:9px 10px;border-radius:8px;font-weight:600;display:block}
+  .menu-imp button span{font-weight:400;color:var(--muted);font-size:.85em}
+  .menu-imp button small{display:block;font-weight:400;color:var(--muted);font-size:.8rem;margin-top:2px}
+  .menu-imp button:hover,.menu-imp button:focus-visible{background:var(--line)}
   /* =====================================================================
      TEMA OSCURO (fondo negro, como el sistema de mesas que usa el local)
      ===================================================================== */
@@ -279,7 +286,7 @@
   @media print{
     @page{size:A4 portrait;margin:10mm}
     body{background:#fff}
-    #app>header,#app>main,.toast,.modal{display:none!important}
+    #app>header,#app>main,.toast,.modal,.menu-imp{display:none!important}
     #printSheet{display:block;font-size:10.5pt;color:#000}
     #printSheet h1{font-size:15pt;margin-bottom:2px;text-transform:none}
     #printSheet h1::first-letter{text-transform:uppercase}
@@ -293,6 +300,8 @@
     #printSheet td.tel{white-space:nowrap}
     #printSheet td.chk{width:22px}
     #printSheet tr.sentada td{background:#f3f3f3}
+    #printSheet h2{font-size:12pt;margin:12px 0 4px;text-transform:none}
+    #printSheet h2 span{font-weight:400;font-size:9.5pt}
     #printSheet .tot{margin-top:6px;font-size:9.5pt;text-align:right}
   }
 </style>
@@ -329,7 +338,7 @@
     <span class="live" id="live"><i></i> En vivo</span>
     <button class="btn" type="button" id="btnNew">+ Nueva reserva</button>
     <a class="btn ghost" href="panel.html" title="Estadísticas y base de clientes">📊 Panel y clientes</a>
-    <button class="btn ghost" type="button" id="btnPrint" title="Imprimir lista del día">🖨️</button>
+    <button class="btn ghost" type="button" id="btnPrint" title="Imprimir: todo el día o por turno">🖨️</button>
     <button class="btn ghost" type="button" id="btnOut">Salir</button>
   </div>
 </header>
@@ -425,6 +434,7 @@
   </form>
 </div>
 
+<div id="menuImp" class="menu-imp" hidden></div>
 <div id="printSheet"></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -584,22 +594,57 @@ $("#prev").onclick = () => irA(API.sumarDias(FECHA, -1));
 $("#next").onclick = () => irA(API.sumarDias(FECHA, 1));
 $("#today").onclick = () => irA(API.ahoraChile().iso);
 $("#date").onchange = e => { if (e.target.value) irA(e.target.value); };
-$("#btnPrint").onclick = () => { if (!DATA) return; hojaImpresion(); window.print(); };
-/** Lista para imprimir: una línea por reserva (sin canceladas ni no-show) */
-function hojaImpresion() {
-  const rs = DATA.reservas.filter(r => ["confirmada", "sentada", "finalizada"].includes(r.estado))
-    .sort((a, b) => a.hora.localeCompare(b.hora) || a.nombre.localeCompare(b.nombre));
-  const pers = rs.reduce((s, r) => s + Number(r.personas), 0);
-  const zona = z => rs.filter(r => r.zona === z).reduce((s, r) => s + Number(r.personas), 0);
+/* ---------- Imprimir: todo el día o por turno ---------- */
+// Turnos de Apero: el almuerzo termina 15:30; desde ahí parte el after office / noche
+const TURNOS = [
+  { id: "almuerzo", nom: "☀️ Almuerzo", rango: "hasta 15:29", dentro: h => h < "15:30" },
+  { id: "noche", nom: "🌙 Noche", rango: "desde 15:30", dentro: h => h >= "15:30" }
+];
+const imprimibles = () => DATA.reservas.filter(r => ["confirmada", "sentada", "finalizada"].includes(r.estado));
+let turnoImp = null; // null = todo el día
+$("#btnPrint").onclick = e => {
+  e.stopPropagation(); if (!DATA) return;
+  const m = $("#menuImp");
+  if (!m.hidden) { m.hidden = true; return; }
+  const rs = imprimibles(), cuenta = f => { const x = rs.filter(r => f(r.hora)); return `${x.length} res. · ${x.reduce((s, r) => s + Number(r.personas), 0)} pers.`; };
+  m.innerHTML = `<b>Imprimir reservas</b>
+    <button type="button" data-turno="">📋 Todo el día<small>${cuenta(() => true)}</small></button>
+    ${TURNOS.map(t => `<button type="button" data-turno="${t.id}">${t.nom} <span>(${t.rango})</span><small>${cuenta(t.dentro)}</small></button>`).join("")}`;
+  const b = e.currentTarget.getBoundingClientRect();
+  m.style.top = (b.bottom + 6) + "px"; m.style.left = Math.max(8, Math.min(b.left, innerWidth - 260)) + "px";
+  m.hidden = false;
+};
+$("#menuImp").onclick = e => {
+  const b = e.target.closest("button[data-turno]"); if (!b) return;
+  e.stopPropagation(); $("#menuImp").hidden = true;
+  turnoImp = TURNOS.find(t => t.id === b.dataset.turno) || null;
+  hojaImpresion(turnoImp); window.print();
+};
+addEventListener("click", e => { const m = $("#menuImp"); if (m && !m.hidden && !m.contains(e.target)) m.hidden = true; });
+addEventListener("keydown", e => { if (e.key === "Escape") $("#menuImp").hidden = true; });
+/** Lista para imprimir: una línea por reserva (sin canceladas ni no-show). Sin turno: todo el día, separado por turno */
+function hojaImpresion(turno) {
+  const todas = imprimibles().sort((a, b) => a.hora.localeCompare(b.hora) || a.nombre.localeCompare(b.nombre));
   const coment = r => [r.ocasion ? "🎉 " + r.ocasion : "", r.notas].filter(Boolean).join(" · ");
-  $("#printSheet").innerHTML = `<h1>Reservas · ${esc(fechaLarga(FECHA))}</h1>
-    <div class="sub">Apero Restobar · ${rs.length} reservas · ${pers} personas (Terraza ${zona("terraza")} · Salón ${zona("salon")}) · impreso ${new Date().toLocaleString("es-CL", { hour12: false, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</div>
-    <table><thead><tr><th>Hora</th><th>Nombre completo</th><th>Sector</th><th>Pers.</th><th>Celular</th><th>Comentario</th><th>✓</th></tr></thead><tbody>
+  const resumen = rs => { const p = rs.reduce((s, r) => s + Number(r.personas), 0), z = k => rs.filter(r => r.zona === k).reduce((s, r) => s + Number(r.personas), 0);
+    return `${rs.length} reservas · ${p} personas (Terraza ${z("terraza")} · Salón ${z("salon")})`; };
+  const tabla = rs => `<table><thead><tr><th>Hora</th><th>Nombre completo</th><th>Sector</th><th>Pers.</th><th>Celular</th><th>Comentario</th><th>✓</th></tr></thead><tbody>
     ${rs.length ? rs.map(r => `<tr class="${r.estado}"><td class="n">${esc(r.hora)}</td><td class="nom">${esc(r.nombre)}</td><td>${ZONAS[r.zona] || "—"}${r.mesas ? " · M" + esc(String(r.mesas).split(",").join("+")) : ""}</td><td class="n">${r.personas}</td><td class="tel">${esc(r.telefono)}</td><td>${esc(coment(r))}</td><td class="chk"></td></tr>`).join("")
-      : `<tr><td colspan="7" style="text-align:center;padding:14px">Sin reservas este día.</td></tr>`}
+      : `<tr><td colspan="7" style="text-align:center;padding:14px">Sin reservas en este turno.</td></tr>`}
     </tbody></table>`;
+  const impreso = new Date().toLocaleString("es-CL", { hour12: false, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  if (turno) {
+    const rs = todas.filter(r => turno.dentro(r.hora));
+    $("#printSheet").innerHTML = `<h1>Reservas · ${esc(fechaLarga(FECHA))} · ${turno.nom.replace(/^\S+\s/, "")} (${turno.rango})</h1>
+      <div class="sub">Apero Restobar · ${resumen(rs)} · impreso ${impreso}</div>${tabla(rs)}`;
+  } else {
+    $("#printSheet").innerHTML = `<h1>Reservas · ${esc(fechaLarga(FECHA))}</h1>
+      <div class="sub">Apero Restobar · ${resumen(todas)} · impreso ${impreso}</div>
+      ${TURNOS.map(t => { const rs = todas.filter(r => t.dentro(r.hora)); return `<h2>${t.nom.replace(/^\S+\s/, "")} <span>(${t.rango}) · ${resumen(rs)}</span></h2>${tabla(rs)}`; }).join("")}`;
+  }
 }
-addEventListener("beforeprint", () => { if (DATA) hojaImpresion(); }); // también con Ctrl+P
+addEventListener("beforeprint", () => { if (DATA) hojaImpresion(turnoImp); }); // también con Ctrl+P (todo el día)
+addEventListener("afterprint", () => { turnoImp = null; });
 $("#next7").onclick = e => { const b = e.target.closest("[data-go]"); if (b) irA(b.dataset.go); };
 
 let tBusq;
